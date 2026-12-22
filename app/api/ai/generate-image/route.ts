@@ -178,6 +178,12 @@ async function composeMarketingPoster(params: {
   prompt?: string;
 }): Promise<string | null> {
   try {
+    // Serverless hosts have no system fonts: point fontconfig at the bundled font before rendering text.
+    if (!process.env.FONTCONFIG_PATH) {
+      const path = await import('path');
+      process.env.FONTCONFIG_PATH = path.join(process.cwd(), 'assets', 'fonts');
+      process.env.FONTCONFIG_FILE = path.join(process.cwd(), 'assets', 'fonts', 'fonts.conf');
+    }
     const sharp = (await import('sharp')).default;
     const isLightTheme = Boolean(params.isLightTheme);
 

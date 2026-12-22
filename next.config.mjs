@@ -2,6 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Poster text rendering needs the bundled font on the serverless host
+  outputFileTracingIncludes: {
+    '/api/ai/generate-image': ['./assets/fonts/**']
+  },
   turbopack: {},
   // Browser security headers on every page. heal.js is loaded as a script by customer sites, which
   // these do not block; only framing our pages inside other sites is refused (clickjacking).
