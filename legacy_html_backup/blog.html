@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rank Monk Blog — Autonomous Organic Growth, AEO & GEO Engineering</title>
+  <meta name="description" content="In-depth research and engineering playbooks on autonomous search optimization, generative answer engine citations, and technical SEO architecture.">
+  <link rel="icon" type="image/png" href="assets/rank-monk-icon.png">
+  
+  <!-- Anti-Flash Theme Script -->
+  <script>
+    (function() {
+      var t = localStorage.getItem("rankmonk-theme") || 
+              (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <style>
+    .blog-hero { padding: 80px 24px 40px; text-align: center; max-width: 800px; margin: 0 auto; }
+    .blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 80px; }
+    .post-card { background: #ffffff; border: 1px solid #efeae1; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s; }
+    .post-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(17,28,38,0.08); border-color: var(--rm-gold, #c5a059); }
+    .post-card-thumb { height: 180px; background: linear-gradient(135deg, #0c131a 0%, #1a2a3a 100%); display: flex; align-items: center; justify-content: center; color: #c5a059; font-size: 2.4rem; }
+    .post-card-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+    .post-tag { font-size: 10px; font-weight: 800; color: #8e6c27; background: rgba(197, 160, 89, 0.12); padding: 3px 8px; border-radius: 12px; text-transform: uppercase; width: fit-content; margin-bottom: 10px; }
+    .post-title { font-size: 1.15rem; font-weight: 800; color: #111c26; margin: 0 0 8px; line-height: 1.4; }
+    .post-snippet { font-size: 0.85rem; color: #64748b; line-height: 1.6; margin: 0 0 16px; flex: 1; }
+    .post-meta { font-size: 0.78rem; color: #94a3b8; display: flex; justify-content: space-between; border-top: 1px solid #f1ede6; padding-top: 12px; }
+    @media (max-width: 992px) { .blog-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .blog-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="page-shell">
+  <!-- Navigation Header -->
+  <header class="site-header">
+    <div class="header-inner container">
+      <a href="/" class="brand-logo-link brand" aria-label="Rank Monk home">
+        <img src="assets/rank-monk-logo-horizontal.png" alt="Rank Monk" class="brand-logo-img logo-light" style="height: 38px;">
+        <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" class="brand-logo-img logo-dark" style="height: 38px;">
+      </a>
+      <nav class="nav-links">
+        <a href="/features">Features</a>
+        <a href="/engines">Engines</a>
+        <a href="/eeat-analysis">Free EEAT Audit</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/about">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button>
+        <a href="https://calendly.com/utkarshmakwana31/demo-for-rankmonk" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm nav-book-demo-btn">Book Demo</a>
+        <a href="/login" class="btn btn-ghost btn-sm">Log In</a>
+        <a href="dashboard" class="btn btn-primary btn-sm">Open Console →</a>
+
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle Navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-nav-sheet" id="mobileNavSheet">
+      <div class="mobile-sheet-head">
+        <a href="/" class="brand">
+          <img src="assets/rank-monk-logo-horizontal.png" alt="Rank Monk" class="brand-logo-img logo-light" style="height: 44px;">
+          <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" class="brand-logo-img logo-dark" style="height: 44px;">
+        </a>
+        <button class="mobile-sheet-close" id="mobileSheetClose">✕</button>
+      </div>
+      <div class="mobile-sheet-links">
+        <a href="/" class="nav-link mobile-link"><span>🏠 Home</span></a>
+        <a href="/features" class="nav-link mobile-link"><span>⚡ Features</span></a>
+        <a href="/engines" class="nav-link mobile-link"><span>⚙️ AI Engines</span></a>
+        <a href="/comparison" class="nav-link mobile-link"><span>⚖️ Stack Collapse</span></a>
+        <a href="/pricing" class="nav-link mobile-link"><span>🏷️ Pricing</span></a>
+        <a href="/faq" class="nav-link mobile-link"><span>📖 FAQ</span></a>
+        <a href="https://calendly.com/utkarshmakwana31/demo-for-rankmonk" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block" style="margin-top: 10px;">Book Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="container">
+    <section class="blog-hero">
+      <div class="pill-badge" style="display: inline-block; margin-bottom: 14px;">RANK MONK SANCTUARY OF KNOWLEDGE</div>
+      <h1 class="hero-title" style="font-size: 2.8rem; margin-bottom: 14px;">Autonomous Growth & Search Engineering</h1>
+      <p class="hero-sub" style="font-size: 1.15rem; color: #64748b;">
+        Tactical playbooks, mathematical models, and architectural guides on how AI-native brands scale organic reach in 2026.
+      </p>
+    </section>
+
+    <!-- Articles Grid -->
+    <div class="blog-grid">
+      <!-- Article 1 -->
+      <article class="post-card">
+        <div class="post-card-thumb">🤖</div>
+        <div class="post-card-body">
+          <span class="post-tag">Autonomous SEO</span>
+          <h2 class="post-title">The 2026 Guide to Autonomous Organic Growth: Beyond Agency Retainers</h2>
+          <p class="post-snippet">Why spending ₹1.4L/mo on manual agency spreadsheets is obsolete. How autonomous AI loops continuous crawl, draft, and optimize search assets.</p>
+          <div class="post-meta">
+            <span>By Founder & Research Team</span>
+            <span>6 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Article 2 -->
+      <article class="post-card">
+        <div class="post-card-thumb">🔍</div>
+        <div class="post-card-body">
+          <span class="post-tag">AEO & GEO</span>
+          <h2 class="post-title">AEO vs GEO: How ChatGPT Search & Perplexity Changed Citations</h2>
+          <p class="post-snippet">Answer Engine Optimization vs Generative Engine Optimization. The exact data formats and entity structures LLMs extract when synthesizing answers.</p>
+          <div class="post-meta">
+            <span>By AI Architecture Lead</span>
+            <span>8 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Article 3 -->
+      <article class="post-card">
+        <div class="post-card-thumb">🛡️</div>
+        <div class="post-card-body">
+          <span class="post-tag">EEAT Analysis</span>
+          <h2 class="post-title">The Death of Keyword Stuffing: How Google Truly Evaluates EEAT</h2>
+          <p class="post-snippet">Deconstructing Google's helpful content algorithms: first-hand experience indicators, verified credentials, and actionable trust signals that drive Rank 1.</p>
+          <div class="post-meta">
+            <span>By SEO Systems Engineer</span>
+            <span>7 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Article 4 -->
+      <article class="post-card">
+        <div class="post-card-thumb">📨</div>
+        <div class="post-card-body">
+          <span class="post-tag">Link Building</span>
+          <h2 class="post-title">Automating Backlink Outreach: Winning 34% Response Rates with AI</h2>
+          <p class="post-snippet">How to replace generic cold outreach email templates with hyper-personalized, data-backed editorial pitches that tech editors actually publish.</p>
+          <div class="post-meta">
+            <span>By Growth Engineering</span>
+            <span>5 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Article 5 -->
+      <article class="post-card">
+        <div class="post-card-thumb">⚡</div>
+        <div class="post-card-body">
+          <span class="post-tag">Technical Architecture</span>
+          <h2 class="post-title">Core Web Vitals & Crawl Heuristics in Modern Next.js & Vite Apps</h2>
+          <p class="post-snippet">A deep technical dive into LCP, INP, and CLS optimizations. Eliminating render-blocking scripts and ensuring crawler bots index your SPA in sub-400ms.</p>
+          <div class="post-meta">
+            <span>By Infrastructure Team</span>
+            <span>9 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Article 6 -->
+      <article class="post-card">
+        <div class="post-card-thumb">🌐</div>
+        <div class="post-card-body">
+          <span class="post-tag">Schema & Graph</span>
+          <h2 class="post-title">JSON-LD Entity Graphs: Getting Cited in Google Gemini AI Overviews</h2>
+          <p class="post-snippet">How Google’s knowledge graph connects organizational entities. Practical JSON-LD templates for software brands, agencies, and D2C enterprises.</p>
+          <div class="post-meta">
+            <span>By Knowledge Graph Team</span>
+            <span>6 min read</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Universal 5-Column Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">
+            <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" style="height: 34px;">
+          </a>
+          <p class="footer-tagline">The Zen OS for Autonomous Organic Growth. Autonomous blog drafting, technical SEO audits, backlink pitching, and AEO citations.</p>
+          <div class="footer-pricing-badge">
+            Plans starting at <strong>₹10,000 / month</strong>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Platform</h4>
+          <ul class="footer-links">
+            <li><a href="/features">Core Features</a></li>
+            <li><a href="/engines">Autonomous Engines</a></li>
+            <li><a href="/eeat-analysis">Free EEAT Diagnostic</a></li>
+            <li><a href="/use-cases">Use Cases & Verticals</a></li>
+            <li><a href="/roadmap">Product Roadmap</a></li>
+            <li><a href="/changelog">Changelog & Updates</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Resources</h4>
+          <ul class="footer-links">
+            <li><a href="/blog">Growth & AEO Blog</a></li>
+            <li><a href="/case-studies">Customer Case Studies</a></li>
+            <li><a href="/glossary">SEO & GEO Glossary</a></li>
+            <li><a href="/api-docs">Developer API Docs</a></li>
+            <li><a href="/comparison">Rank Monk vs Agencies</a></li>
+            <li><a href="/faq">Help & FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="/about">About Rank Monk</a></li>
+            <li><a href="/careers">Careers & Culture</a></li>
+            <li><a href="/contact">Contact Engineering</a></li>
+            <li><a href="/affiliate">Partner & Affiliate Program</a></li>
+            <li><a href="/pricing">Pricing (₹10k - ₹40k)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Trust & Compliance</h4>
+          <ul class="footer-links">
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/help-center">Help & Documentation</a></li>
+            <li><a href="/login">Client Portal Login</a></li>
+            <li><a href="/signup">Create Workspace</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">
+          © 2026 Rank Monk. All rights reserved. Powered by Zen Neural Enterprise Intelligence.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile App Dock -->
+  <nav class="mobile-app-dock" aria-label="Mobile Navigation">
+    <a href="/" class="dock-btn">
+      <span class="dock-icon">🏠</span>
+      <span class="dock-lbl">Home</span>
+    </a>
+    <a href="/features" class="dock-btn">
+      <span class="dock-icon">⚡</span>
+      <span class="dock-lbl">Features</span>
+    </a>
+    <a href="/pricing" class="dock-btn">
+      <span class="dock-icon">🏷️</span>
+      <span class="dock-lbl">Pricing</span>
+    </a>
+    <a href="/eeat-analysis" class="dock-btn">
+      <span class="dock-icon">🛡️</span>
+      <span class="dock-lbl">EEAT</span>
+    </a>
+    <a href="dashboard" class="dock-btn active">
+      <span class="dock-icon">📊</span>
+      <span class="dock-lbl">Console</span>
+    </a>
+  </nav>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Z Search & AEO Glossary — Rank Monk Terminology Sanctuary</title>
+  <meta name="description" content="The definitive encyclopedia of modern search engine optimization, generative engine optimization (GEO), and answer engine optimization (AEO) terms.">
+  <link rel="icon" type="image/png" href="assets/rank-monk-icon.png">
+
+  <!-- Anti-Flash Theme Script -->
+  <script>
+    (function() {
+      var t = localStorage.getItem("rankmonk-theme") || 
+              (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <style>
+    .gloss-hero { padding: 80px 24px 30px; text-align: center; max-width: 800px; margin: 0 auto; }
+    .gloss-filter { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 40px; }
+    .filter-btn { border: 1px solid #efeae1; background: #ffffff; padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; color: #64748b; cursor: pointer; }
+    .filter-btn:hover, .filter-btn.active { background: #111c26; color: #ffffff; border-color: #111c26; }
+    .gloss-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 90px; }
+    .term-card { background: #ffffff; border: 1.5px solid #efeae1; border-radius: 16px; padding: 26px; transition: transform 0.2s, border-color 0.2s; }
+    .term-card:hover { transform: translateY(-2px); border-color: var(--rm-gold, #c5a059); }
+    .term-letter { font-size: 11px; font-weight: 800; color: #c5a059; background: rgba(197,160,89,0.12); padding: 2px 8px; border-radius: 6px; width: fit-content; margin-bottom: 8px; }
+    .term-title { font-size: 1.25rem; font-weight: 800; color: #111c26; margin: 0 0 8px; }
+    .term-desc { font-size: 0.88rem; color: #64748b; line-height: 1.6; margin: 0; }
+    @media (max-width: 768px) { .gloss-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="page-shell">
+  <!-- Navigation Header -->
+  <header class="site-header">
+    <div class="header-inner container">
+      <a href="/" class="brand-logo-link brand" aria-label="Rank Monk home">
+        <img src="assets/rank-monk-logo-horizontal.png" alt="Rank Monk" class="brand-logo-img logo-light" style="height: 38px;">
+        <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" class="brand-logo-img logo-dark" style="height: 38px;">
+      </a>
+      <nav class="nav-links">
+        <a href="/features">Features</a>
+        <a href="/engines">Engines</a>
+        <a href="/eeat-analysis">Free EEAT Audit</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/about">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button>
+        <a href="https://calendly.com/utkarshmakwana31/demo-for-rankmonk" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm nav-book-demo-btn">Book Demo</a>
+        <a href="/login" class="btn btn-ghost btn-sm">Log In</a>
+        <a href="dashboard" class="btn btn-primary btn-sm">Open Console →</a>
+
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle Navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-nav-sheet" id="mobileNavSheet">
+      <div class="mobile-sheet-head">
+        <a href="/" class="brand">
+          <img src="assets/rank-monk-logo-horizontal.png" alt="Rank Monk" class="brand-logo-img logo-light" style="height: 44px;">
+          <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" class="brand-logo-img logo-dark" style="height: 44px;">
+        </a>
+        <button class="mobile-sheet-close" id="mobileSheetClose">✕</button>
+      </div>
+      <div class="mobile-sheet-links">
+        <a href="/" class="nav-link mobile-link"><span>🏠 Home</span></a>
+        <a href="/features" class="nav-link mobile-link"><span>⚡ Features</span></a>
+        <a href="/engines" class="nav-link mobile-link"><span>⚙️ AI Engines</span></a>
+        <a href="/comparison" class="nav-link mobile-link"><span>⚖️ Stack Collapse</span></a>
+        <a href="/pricing" class="nav-link mobile-link"><span>🏷️ Pricing</span></a>
+        <a href="/faq" class="nav-link mobile-link"><span>📖 FAQ</span></a>
+        <a href="https://calendly.com/utkarshmakwana31/demo-for-rankmonk" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block" style="margin-top: 10px;">Book Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="gloss-hero">
+      <div class="pill-badge" style="display: inline-block; margin-bottom: 12px;">SEARCH ENCYCLOPEDIA</div>
+      <h1 class="hero-title" style="font-size: 2.8rem; margin-bottom: 12px;">A-Z Search & AEO Glossary</h1>
+      <p class="hero-sub" style="font-size: 1.1rem; color: #64748b;">
+        Demystifying the terminology of generative answer engines, autonomous agent architectures, and technical search systems.
+      </p>
+
+      <div class="gloss-filter">
+        <button class="filter-btn active">All</button>
+        <button class="filter-btn">AEO / GEO</button>
+        <button class="filter-btn">Google Core & EEAT</button>
+        <button class="filter-btn">LLM & Autonomous AI</button>
+        <button class="filter-btn">Technical SEO</button>
+      </div>
+    </section>
+
+    <!-- Terms Grid -->
+    <div class="gloss-grid">
+      <!-- Term 1 -->
+      <div class="term-card">
+        <div class="term-letter">A</div>
+        <h3 class="term-title">AEO (Answer Engine Optimization)</h3>
+        <p class="term-desc">
+          The practice of structuring website content, schemas, and brand citations so that generative AI search engines (like ChatGPT Search, Perplexity AI, and Claude) directly cite your brand when answering user questions.
+        </p>
+      </div>
+
+      <!-- Term 2 -->
+      <div class="term-card">
+        <div class="term-letter">E</div>
+        <h3 class="term-title">EEAT (Experience, Expertise, Authoritativeness, Trust)</h3>
+        <p class="term-desc">
+          Google's foundational quality evaluation framework. Evaluates whether content is authored by real humans with first-hand experience and supported by clear corporate transparency (privacy policy, verified authors, contact details).
+        </p>
+      </div>
+
+      <!-- Term 3 -->
+      <div class="term-card">
+        <div class="term-letter">G</div>
+        <h3 class="term-title">GEO (Generative Engine Optimization)</h3>
+        <p class="term-desc">
+          The engineering discipline of formatting web pages with high-density comparative tables, statistical references, and unambiguous entity statements so LLM retrieval-augmented generation (RAG) models prioritize them as ground truth.
+        </p>
+      </div>
+
+      <!-- Term 4 -->
+      <div class="term-card">
+        <div class="term-letter">Z</div>
+        <h3 class="term-title">Zero-Click Search</h3>
+        <p class="term-desc">
+          Search engine results pages where the user finds their complete answer directly in Google AI Overviews or knowledge graphs without clicking on an external website. AEO optimizes your brand to be credited inside the answer snippet itself.
+        </p>
+      </div>
+
+      <!-- Term 5 -->
+      <div class="term-card">
+        <div class="term-letter">P</div>
+        <h3 class="term-title">Perplexity Sonar</h3>
+        <p class="term-desc">
+          Perplexity's underlying search and reasoning model. It actively performs multi-query live web scraping to formulate answers and assigns clickable domain footnote links to its most authoritative sources.
+        </p>
+      </div>
+
+      <!-- Term 6 -->
+      <div class="term-card">
+        <div class="term-letter">J</div>
+        <h3 class="term-title">JSON-LD Entity Graph</h3>
+        <p class="term-desc">
+          JavaScript Object Notation for Linked Data. A standardized machine-readable format that injects organizational profiles, article authorship, and product schemas into page HTML, allowing search bots to index semantic business relationships.
+        </p>
+      </div>
+
+      <!-- Term 7 -->
+      <div class="term-card">
+        <div class="term-letter">C</div>
+        <h3 class="term-title">Core Web Vitals (INP, LCP, CLS)</h3>
+        <p class="term-desc">
+          Google’s user experience metrics measuring real-world web performance. Largest Contentful Paint (LCP) measures loading speed, Interaction to Next Paint (INP) measures responsiveness, and Cumulative Layout Shift (CLS) measures visual stability.
+        </p>
+      </div>
+
+      <!-- Term 8 -->
+      <div class="term-card">
+        <div class="term-letter">Z</div>
+        <h3 class="term-title">Zen Autonomous Agent</h3>
+        <p class="term-desc">
+          An automated system powered by foundation models capable of continuously discovering search gaps, generating long-form editorial content, and evaluating technical health without human intervention.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Universal 5-Column Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">
+            <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" style="height: 34px;">
+          </a>
+          <p class="footer-tagline">The Zen OS for Autonomous Organic Growth. Autonomous blog drafting, technical SEO audits, backlink pitching, and AEO citations.</p>
+          <div class="footer-pricing-badge">
+            Plans starting at <strong>₹10,000 / month</strong>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Platform</h4>
+          <ul class="footer-links">
+            <li><a href="/features">Core Features</a></li>
+            <li><a href="/engines">Autonomous Engines</a></li>
+            <li><a href="/eeat-analysis">Free EEAT Diagnostic</a></li>
+            <li><a href="/use-cases">Use Cases & Verticals</a></li>
+            <li><a href="/roadmap">Product Roadmap</a></li>
+            <li><a href="/changelog">Changelog & Updates</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Resources</h4>
+          <ul class="footer-links">
+            <li><a href="/blog">Growth & AEO Blog</a></li>
+            <li><a href="/case-studies">Customer Case Studies</a></li>
+            <li><a href="/glossary">SEO & GEO Glossary</a></li>
+            <li><a href="/api-docs">Developer API Docs</a></li>
+            <li><a href="/comparison">Rank Monk vs Agencies</a></li>
+            <li><a href="/faq">Help & FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="/about">About Rank Monk</a></li>
+            <li><a href="/careers">Careers & Culture</a></li>
+            <li><a href="/contact">Contact Engineering</a></li>
+            <li><a href="/affiliate">Partner & Affiliate Program</a></li>
+            <li><a href="/pricing">Pricing (₹10k - ₹40k)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Trust & Compliance</h4>
+          <ul class="footer-links">
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/help-center">Help & Documentation</a></li>
+            <li><a href="/login">Client Portal Login</a></li>
+            <li><a href="/signup">Create Workspace</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">
+          © 2026 Rank Monk. All rights reserved. Powered by Zen Neural Enterprise Intelligence.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile App Dock -->
+  <nav class="mobile-app-dock" aria-label="Mobile Navigation">
+    <a href="/" class="dock-btn">
+      <span class="dock-icon">🏠</span>
+      <span class="dock-lbl">Home</span>
+    </a>
+    <a href="/features" class="dock-btn">
+      <span class="dock-icon">⚡</span>
+      <span class="dock-lbl">Features</span>
+    </a>
+    <a href="/pricing" class="dock-btn">
+      <span class="dock-icon">🏷️</span>
+      <span class="dock-lbl">Pricing</span>
+    </a>
+    <a href="/eeat-analysis" class="dock-btn">
+      <span class="dock-icon">🛡️</span>
+      <span class="dock-lbl">EEAT</span>
+    </a>
+    <a href="dashboard" class="dock-btn active">
+      <span class="dock-icon">📊</span>
+      <span class="dock-lbl">Console</span>
+    </a>
+  </nav>
+  <script src="js/app.js"></script>
+</body>
+</html>

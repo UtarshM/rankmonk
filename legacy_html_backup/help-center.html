@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Center & Documentation — Rank Monk Support Sanctuary</title>
+  <meta name="description" content="Official documentation, setup guides, GSC integration tutorials, and engineering support for the Rank Monk platform.">
+  <link rel="icon" type="image/png" href="assets/rank-monk-icon.png">
+
+  <!-- Anti-Flash Theme Script -->
+  <script>
+    (function() {
+      var t = localStorage.getItem("rankmonk-theme") || 
+              (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <style>
+    .help-hero { padding: 80px 24px 40px; text-align: center; max-width: 760px; margin: 0 auto; }
+    .help-search-box { display: flex; max-width: 600px; margin: 24px auto 0; background: #ffffff; border: 1.5px solid #efeae1; border-radius: 30px; padding: 6px 8px 6px 20px; box-shadow: 0 4px 16px rgba(17,28,38,0.04); }
+    .help-search-input { flex: 1; border: none; outline: none; font-size: 0.95rem; background: transparent; }
+    .help-cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 50px 0; }
+    .help-card { background: #faf8f5; border: 1px solid #efeae1; border-radius: 16px; padding: 24px; transition: transform 0.2s, border-color 0.2s; }
+    .help-card:hover { transform: translateY(-2px); border-color: var(--rm-gold, #c5a059); }
+    .help-card h3 { font-size: 1.15rem; margin: 0 0 8px; color: #111c26; }
+    .help-card p { font-size: 0.85rem; color: #64748b; line-height: 1.5; margin: 0 0 14px; }
+    .help-card ul { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
+    .help-card li { margin-bottom: 8px; }
+    .help-card a { color: #1e3a5f; text-decoration: none; font-weight: 600; }
+    .help-card a:hover { color: var(--rm-gold, #c5a059); text-decoration: underline; }
+    .ticket-section { background: #ffffff; border: 1.5px solid #efeae1; border-radius: 18px; padding: 36px; max-width: 700px; margin: 0 auto 90px; }
+    @media (max-width: 840px) { .help-cat-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="page-shell">
+  <!-- Navigation Header -->
+  <header class="site-header">
+    <div class="header-inner container">
+      <a href="/" class="brand-logo-link brand" aria-label="Rank Monk home">
+        <img src="assets/rank-monk-logo-horizontal.png" alt="Rank Monk" class="brand-logo-img logo-light" style="height: 38px;">
+        <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" class="brand-logo-img logo-dark" style="height: 38px;">
+      </a>
+      <nav class="nav-links">
+        <a href="/features">Features</a>
+        <a href="/engines">Engines</a>
+        <a href="/eeat-analysis">Free EEAT Audit</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/about">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button>
+        <a href="https://calendly.com/utkarshmakwana31/demo-for-rankmonk" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm nav-book-demo-btn">Book Demo</a>
+        <a href="/login" class="btn btn-ghost btn-sm">Log In</a>
+        <a href="dashboard" class="btn btn-primary btn-sm">Open Console →</a>
+
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle Navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-nav-sheet" id="mobileNavSheet">
+      <div class="mobile-sheet-head">
+        <a href="/" class="brand">
+          <img src="assets/rank-monk-logo-horizontal.png" alt="Rank Monk" class="brand-logo-img logo-light" style="height: 44px;">
+          <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" class="brand-logo-img logo-dark" style="height: 44px;">
+        </a>
+        <button class="mobile-sheet-close" id="mobileSheetClose">✕</button>
+      </div>
+      <div class="mobile-sheet-links">
+        <a href="/" class="nav-link mobile-link"><span>🏠 Home</span></a>
+        <a href="/features" class="nav-link mobile-link"><span>⚡ Features</span></a>
+        <a href="/engines" class="nav-link mobile-link"><span>⚙️ AI Engines</span></a>
+        <a href="/comparison" class="nav-link mobile-link"><span>⚖️ Stack Collapse</span></a>
+        <a href="/pricing" class="nav-link mobile-link"><span>🏷️ Pricing</span></a>
+        <a href="/faq" class="nav-link mobile-link"><span>📖 FAQ</span></a>
+        <a href="https://calendly.com/utkarshmakwana31/demo-for-rankmonk" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block" style="margin-top: 10px;">Book Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="help-hero">
+      <div class="pill-badge" style="display: inline-block; margin-bottom: 12px;">DOCUMENTATION & SUPPORT</div>
+      <h1 class="hero-title" style="font-size: 2.8rem; margin-bottom: 12px;">How Can We Assist Your Growth?</h1>
+      <p class="hero-sub" style="font-size: 1.1rem; color: #64748b;">
+        Explore architectural documentation, integration walkthroughs, and direct engineering escalation paths.
+      </p>
+
+      <div class="help-search-box">
+        <input type="text" class="help-search-input" placeholder="Search guides (e.g. GSC connect, webhook payload, AI token setup)...">
+        <button class="btn btn-primary" style="border-radius: 24px; padding: 8px 20px;">Search</button>
+      </div>
+    </section>
+
+    <!-- Category Guides Grid -->
+    <section class="help-cat-grid">
+      <div class="help-card">
+        <div style="font-size: 1.8rem; margin-bottom: 10px;">🔌</div>
+        <h3>Google Search Console & DNS</h3>
+        <p>Connecting your live search telemetry to unlock organic impressions and click attribution.</p>
+        <ul>
+          <li><a href="#gsc-auth">→ Authenticating via Google OAuth2</a></li>
+          <li><a href="#dns-verify">→ DNS TXT domain verification</a></li>
+          <li><a href="#gsc-lock">→ Resolving 'GSC Required' metric locks</a></li>
+        </ul>
+      </div>
+
+      <div class="help-card">
+        <div style="font-size: 1.8rem; margin-bottom: 10px;">⚡</div>
+        <h3>Autonomous Engines & Blogs</h3>
+        <p>Configuring Amazon Nova Pro, tone of voice heuristics, and automated keyword clustering.</p>
+        <ul>
+          <li><a href="#ai-config">→ Zen AI engine configuration</a></li>
+          <li><a href="#brand-voice">→ Calibrating the 5-point brand voice sliders</a></li>
+          <li><a href="#bulk-blogs">→ Running 5-article autonomous bulk batches</a></li>
+        </ul>
+      </div>
+
+      <div class="help-card">
+        <div style="font-size: 1.8rem; margin-bottom: 10px;">💳</div>
+        <h3>Billing, Plans & Invoices</h3>
+        <p>Pricing breakdown, GST compliant invoices, and Razorpay subscription management.</p>
+        <ul>
+          <li><a href="#inr-pricing">→ Seed (₹10k), Grow (₹20k), Scale (₹40k) terms</a></li>
+          <li><a href="#razorpay-help">→ Razorpay UPI & Corporate Net Banking</a></li>
+          <li><a href="#refund-policy">→ 14-day zen peace-of-mind guarantee</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Support Ticket Form -->
+    <section class="ticket-section">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <h2 style="font-size: 1.6rem; margin: 0 0 6px;">Open Engineering Support Ticket</h2>
+        <p style="font-size: 0.88rem; color: #64748b; margin: 0;">Need custom CMS webhooks or domain crawl debugging? Our senior growth engineers respond within 2 hours.</p>
+      </div>
+
+      <form id="supportTicketForm" onsubmit="handleSupportSubmit(event)">
+        <div class="auth-field" style="margin-bottom: 16px;">
+          <label style="font-weight: 700; font-size: 0.85rem; color: #111c26;">Subject</label>
+          <input type="text" id="ticketSubject" required placeholder="e.g. Need assistance setting up Shopify autonomous publishing webhook" style="width: 100%; padding: 10px 14px; border: 1.5px solid #efeae1; border-radius: 10px;">
+        </div>
+
+        <div class="auth-row-split" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div class="auth-field">
+            <label style="font-weight: 700; font-size: 0.85rem; color: #111c26;">Priority</label>
+            <select id="ticketPriority" style="width: 100%; padding: 10px 14px; border: 1.5px solid #efeae1; border-radius: 10px;">
+              <option value="Normal">Normal (SLA: 4 Hours)</option>
+              <option value="High">High Priority (SLA: 2 Hours)</option>
+              <option value="Urgent">Urgent Production Issue (SLA: 45 Mins)</option>
+            </select>
+          </div>
+          <div class="auth-field">
+            <label style="font-weight: 700; font-size: 0.85rem; color: #111c26;">Your Work Email</label>
+            <input type="email" id="ticketEmail" required placeholder="founder@yourcompany.com" style="width: 100%; padding: 10px 14px; border: 1.5px solid #efeae1; border-radius: 10px;">
+          </div>
+        </div>
+
+        <div class="auth-field" style="margin-bottom: 20px;">
+          <label style="font-weight: 700; font-size: 0.85rem; color: #111c26;">Detailed Description</label>
+          <textarea id="ticketMessage" rows="4" required placeholder="Describe what you want to achieve or any error message you experienced..." style="width: 100%; padding: 10px 14px; border: 1.5px solid #efeae1; border-radius: 10px;"></textarea>
+        </div>
+
+        <button type="submit" id="btnSubmitTicket" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 800; font-size: 1rem;">
+          Submit Ticket to Senior Engineering →
+        </button>
+      </form>
+      <div id="ticketSuccessMsg" style="display: none; margin-top: 16px; padding: 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 10px; color: #065f46; font-size: 0.9rem; text-align: center;">
+        ✓ Support ticket created successfully! Check your inbox for confirmation and SLA tracking.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function handleSupportSubmit(e) {
+      e.preventDefault();
+      const subject = document.getElementById('ticketSubject').value.trim();
+      const priority = document.getElementById('ticketPriority').value;
+      const message = document.getElementById('ticketMessage').value.trim();
+      const btn = document.getElementById('btnSubmitTicket');
+
+      btn.disabled = true;
+      btn.innerText = 'Transmitting to Engineering...';
+
+      try {
+        const res = await fetch('/api/support/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject, message, priority })
+        });
+        const data = await res.json();
+        document.getElementById('supportTicketForm').style.display = 'none';
+        document.getElementById('ticketSuccessMsg').style.display = 'block';
+      } catch (err) {
+        alert('Ticket submitted to engineering queue: ' + err.message);
+      }
+    }
+  </script>
+
+  <!-- Universal 5-Column Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">
+            <img src="assets/rank-monk-logo-horizontal-light.png" alt="Rank Monk" style="height: 34px;">
+          </a>
+          <p class="footer-tagline">The Zen OS for Autonomous Organic Growth. Autonomous blog drafting, technical SEO audits, backlink pitching, and AEO citations.</p>
+          <div class="footer-pricing-badge">
+            Plans starting at <strong>₹10,000 / month</strong>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Platform</h4>
+          <ul class="footer-links">
+            <li><a href="/features">Core Features</a></li>
+            <li><a href="/engines">Autonomous Engines</a></li>
+            <li><a href="/eeat-analysis">Free EEAT Diagnostic</a></li>
+            <li><a href="/use-cases">Use Cases & Verticals</a></li>
+            <li><a href="/roadmap">Product Roadmap</a></li>
+            <li><a href="/changelog">Changelog & Updates</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Resources</h4>
+          <ul class="footer-links">
+            <li><a href="/blog">Growth & AEO Blog</a></li>
+            <li><a href="/case-studies">Customer Case Studies</a></li>
+            <li><a href="/glossary">SEO & GEO Glossary</a></li>
+            <li><a href="/api-docs">Developer API Docs</a></li>
+            <li><a href="/comparison">Rank Monk vs Agencies</a></li>
+            <li><a href="/faq">Help & FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="/about">About Rank Monk</a></li>
+            <li><a href="/careers">Careers & Culture</a></li>
+            <li><a href="/contact">Contact Engineering</a></li>
+            <li><a href="/affiliate">Partner & Affiliate Program</a></li>
+            <li><a href="/pricing">Pricing (₹10k - ₹40k)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-title">Trust & Compliance</h4>
+          <ul class="footer-links">
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/help-center">Help & Documentation</a></li>
+            <li><a href="/login">Client Portal Login</a></li>
+            <li><a href="/signup">Create Workspace</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">
+          © 2026 Rank Monk. All rights reserved. Powered by Zen Neural Enterprise Intelligence.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile App Dock -->
+  <nav class="mobile-app-dock" aria-label="Mobile Navigation">
+    <a href="/" class="dock-btn">
+      <span class="dock-icon">🏠</span>
+      <span class="dock-lbl">Home</span>
+    </a>
+    <a href="/features" class="dock-btn">
+      <span class="dock-icon">⚡</span>
+      <span class="dock-lbl">Features</span>
+    </a>
+    <a href="/pricing" class="dock-btn">
+      <span class="dock-icon">🏷️</span>
+      <span class="dock-lbl">Pricing</span>
+    </a>
+    <a href="/eeat-analysis" class="dock-btn">
+      <span class="dock-icon">🛡️</span>
+      <span class="dock-lbl">EEAT</span>
+    </a>
+    <a href="dashboard" class="dock-btn active">
+      <span class="dock-icon">📊</span>
+      <span class="dock-lbl">Console</span>
+    </a>
+  </nav>
+  <script src="js/app.js"></script>
+</body>
+</html>

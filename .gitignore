@@ -1,39 +1,23 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-.yarn/install-state.gz
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+node_modules/
+.next/
+dist/
 .DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
+*.log
 .env
-.env*.local
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*.local
+*.csv
+*.zip
+generated_images/
+generated_articles/
+data/bug-reports.jsonl
+data/accounts.json
+data/user-integrations/
+.env.rankmonk.local
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Kept out of the repository
+/QA/
+/data/
+/public/generated-media/
+tsconfig.tsbuildinfo
+.claude/
