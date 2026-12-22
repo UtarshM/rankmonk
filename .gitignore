@@ -21,3 +21,4 @@ data/user-integrations/
 /public/generated-media/
 tsconfig.tsbuildinfo
 .claude/
+.vercel
