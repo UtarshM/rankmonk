@@ -23,6 +23,9 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Long AI generations (with a retry) need more than the default time.
+export const maxDuration = 120;
+
 export async function POST(req: NextRequest) {
   try {
     const guard = await requirePaidUser();

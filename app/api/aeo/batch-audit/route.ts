@@ -52,6 +52,9 @@ const aiFailed = () => NextResponse.json({ success: false, error: 'AI analysis f
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+// Long AI generations (with a retry) need more than the default time.
+export const maxDuration = 120;
+
 export async function POST(req: NextRequest) {
   try {
     const g = await requirePaidUser();

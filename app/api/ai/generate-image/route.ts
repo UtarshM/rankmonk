@@ -886,6 +886,9 @@ Respond ONLY with a valid JSON object matching this exact structure:
   return JSON.parse(text);
 }
 
+// AI copy + image download + poster compositing can take over a minute.
+export const maxDuration = 120;
+
 export async function POST(req: Request) {
   let releaseQuota: (() => Promise<void>) | null = null;
   try {
@@ -1101,9 +1104,20 @@ export async function POST(req: Request) {
       const encodedPrompt = encodeURIComponent(visualScene);
       const fluxUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&model=flux`;
       try {
-        const fluxRes = await fetch(fluxUrl, { signal: AbortSignal.timeout(12000) });
-        if (fluxRes.ok) {
-          const fluxBuf = Buffer.from(await fluxRes.arrayBuffer());
+        // The free FLUX service is slow from serverless regions: allow 30 s and retry once.
+        let fluxBuf: Buffer | null = null;
+        for (let attempt = 0; attempt < 2 && !fluxBuf; attempt++) {
+          try {
+            const url = attempt === 0 ? fluxUrl : fluxUrl.replace(/seed=\d+/, `seed=${seed + 1}`);
+            const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
+            const type = r.headers.get('content-type') || '';
+            if (r.ok && type.startsWith('image/')) fluxBuf = Buffer.from(await r.arrayBuffer());
+            else console.warn('[FLUX] attempt', attempt + 1, 'status', r.status, type);
+          } catch (e) {
+            console.warn('[FLUX] attempt', attempt + 1, 'failed', (e as Error).message);
+          }
+        }
+        if (fluxBuf) {
           const timestamp = Date.now();
           const fileName = `flux_${timestamp}_${Math.random().toString(36).substring(2, 7)}.jpg`;
           rawImageSrc = await saveMedia(fluxBuf, fileName, 'image/jpeg');
