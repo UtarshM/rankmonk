@@ -364,13 +364,18 @@ async function composeMarketingPoster(params: {
         ? params.services
         : detectIndustryServices(params.industry || '', cleanBrand, params.prompt || '');
 
-      const bentoServices = rawServices.slice(0, 4).map((s, idx) => ({
+      // Card descriptions wrap onto two lines instead of being cut mid-word; no filler text.
+      const bentoServices = rawServices.slice(0, 4).map((s, idx) => {
+        const lines = wrapText(String(s.desc || ''), isStory ? 58 : 40);
+        const second = lines.slice(1).join(' ');
+        return {
         num: `0${idx + 1}`,
         title: escapeXml(s.title || `Service ${idx + 1}`),
-        desc1: escapeXml((s.desc || 'Verified quality workflow').slice(0, 52)),
-        desc2: escapeXml('Automated execution & high-velocity delivery'),
+        desc1: escapeXml(lines[0] || ''),
+        desc2: escapeXml(second.length > (isStory ? 58 : 40) ? `${second.slice(0, (isStory ? 55 : 37)).replace(/\s+\S*$/, '')}…` : second),
         tag: escapeXml(`${(s.title || 'SUITE').split(' ')[0].toUpperCase()} SUITE ↗`)
-      }));
+        };
+      });
 
       const dynamicSubDefault = `Experience verified excellence and industry-leading solutions with ${cleanBrand}. Engineered for reliability, quality, and measurable impact.`;
       const subLines = wrapText(cleanSub || dynamicSubDefault, isStory ? 60 : 75);
@@ -388,7 +393,7 @@ async function composeMarketingPoster(params: {
         if (text.includes('real estate') || text.includes('facility')) {
           return 'ENTERPRISE SECURITY  •  99.9% UPTIME SLA  •  PAN-INDIA DEPLOYMENT';
         }
-        return 'VERIFIED EXCELLENCE  •  PREMIUM QUALITY  •  GUARANTEED SATISFACTION';
+        return escapeXml([cleanBrand.toUpperCase(), (params.industry || '').toUpperCase().slice(0, 40), (params.domain || '').toUpperCase()].filter(Boolean).join('  •  '));
       })();
 
       const dynamicDomainSubtext = escapeXml(params.industry ? `${params.industry.slice(0, 36)} Platform` : 'Official Verified Portal');
@@ -511,8 +516,8 @@ async function composeMarketingPoster(params: {
               
               <text x="115" y="72" font-family="'Inter', sans-serif" font-weight="800" font-size="26" fill="${titleFill}">${card.title}</text>
               
-              <text x="38" y="135" font-family="'Inter', sans-serif" font-weight="600" font-size="17" fill="${desc1Fill}">✓ ${card.desc1}</text>
-              <text x="38" y="172" font-family="'Inter', sans-serif" font-weight="400" font-size="16" fill="${desc2Fill}">• ${card.desc2}</text>
+              <text x="38" y="135" font-family="'Inter', sans-serif" font-weight="600" font-size="17" fill="${desc1Fill}">${card.desc1}</text>
+              <text x="38" y="172" font-family="'Inter', sans-serif" font-weight="400" font-size="16" fill="${desc1Fill}">${card.desc2}</text>
               
               <g transform="translate(760, 42)">
                 <rect width="150" height="36" rx="18" fill="${tagBg}" stroke="${tagStroke}" stroke-width="1" />
@@ -608,8 +613,8 @@ async function composeMarketingPoster(params: {
             <rect x="25" y="25" width="46" height="46" rx="14" fill="${numBg}" stroke="${numStroke}" stroke-width="1" />
             <text x="48" y="54" font-family="'Inter', monospace" font-weight="900" font-size="16" fill="${numFill}" text-anchor="middle">${bentoServices[0].num}</text>
             <text x="85" y="55" font-family="'Inter', sans-serif" font-weight="800" font-size="19" fill="${titleFill}">${bentoServices[0].title}</text>
-            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">✓ ${bentoServices[0].desc1}</text>
-            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc2Fill}">• ${bentoServices[0].desc2}</text>
+            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">${bentoServices[0].desc1}</text>
+            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc1Fill}">${bentoServices[0].desc2}</text>
             <rect x="28" y="162" width="130" height="28" rx="14" fill="${tagBg}" stroke="${tagStroke}" stroke-width="1" />
             <text x="93" y="180" font-family="'Inter', sans-serif" font-weight="700" font-size="10.5" fill="${tagFill}" text-anchor="middle" letter-spacing="1">${bentoServices[0].tag}</text>
           </g>
@@ -620,8 +625,8 @@ async function composeMarketingPoster(params: {
             <rect x="25" y="25" width="46" height="46" rx="14" fill="${numBg}" stroke="${numStroke}" stroke-width="1" />
             <text x="48" y="54" font-family="'Inter', monospace" font-weight="900" font-size="16" fill="${numFill}" text-anchor="middle">${bentoServices[1].num}</text>
             <text x="85" y="55" font-family="'Inter', sans-serif" font-weight="800" font-size="19" fill="${titleFill}">${bentoServices[1].title}</text>
-            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">✓ ${bentoServices[1].desc1}</text>
-            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc2Fill}">• ${bentoServices[1].desc2}</text>
+            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">${bentoServices[1].desc1}</text>
+            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc1Fill}">${bentoServices[1].desc2}</text>
             <rect x="28" y="162" width="130" height="28" rx="14" fill="${tagBg}" stroke="${tagStroke}" stroke-width="1" />
             <text x="93" y="180" font-family="'Inter', sans-serif" font-weight="700" font-size="10.5" fill="${tagFill}" text-anchor="middle" letter-spacing="1">${bentoServices[1].tag}</text>
           </g>
@@ -632,8 +637,8 @@ async function composeMarketingPoster(params: {
             <rect x="25" y="25" width="46" height="46" rx="14" fill="${numBg}" stroke="${numStroke}" stroke-width="1" />
             <text x="48" y="54" font-family="'Inter', monospace" font-weight="900" font-size="16" fill="${numFill}" text-anchor="middle">${bentoServices[2].num}</text>
             <text x="85" y="55" font-family="'Inter', sans-serif" font-weight="800" font-size="19" fill="${titleFill}">${bentoServices[2].title}</text>
-            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">✓ ${bentoServices[2].desc1}</text>
-            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc2Fill}">• ${bentoServices[2].desc2}</text>
+            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">${bentoServices[2].desc1}</text>
+            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc1Fill}">${bentoServices[2].desc2}</text>
             <rect x="28" y="162" width="130" height="28" rx="14" fill="${tagBg}" stroke="${tagStroke}" stroke-width="1" />
             <text x="93" y="180" font-family="'Inter', sans-serif" font-weight="700" font-size="10.5" fill="${tagFill}" text-anchor="middle" letter-spacing="1">${bentoServices[2].tag}</text>
           </g>
@@ -644,8 +649,8 @@ async function composeMarketingPoster(params: {
             <rect x="25" y="25" width="46" height="46" rx="14" fill="${numBg}" stroke="${numStroke}" stroke-width="1" />
             <text x="48" y="54" font-family="'Inter', monospace" font-weight="900" font-size="16" fill="${numFill}" text-anchor="middle">${bentoServices[3].num}</text>
             <text x="85" y="55" font-family="'Inter', sans-serif" font-weight="800" font-size="19" fill="${titleFill}">${bentoServices[3].title}</text>
-            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">✓ ${bentoServices[3].desc1}</text>
-            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc2Fill}">• ${bentoServices[3].desc2}</text>
+            <text x="28" y="106" font-family="'Inter', sans-serif" font-weight="600" font-size="13.5" fill="${desc1Fill}">${bentoServices[3].desc1}</text>
+            <text x="28" y="134" font-family="'Inter', sans-serif" font-weight="400" font-size="13" fill="${desc1Fill}">${bentoServices[3].desc2}</text>
             <rect x="28" y="162" width="130" height="28" rx="14" fill="${tagBg}" stroke="${tagStroke}" stroke-width="1" />
             <text x="93" y="180" font-family="'Inter', sans-serif" font-weight="700" font-size="10.5" fill="${tagFill}" text-anchor="middle" letter-spacing="1">${bentoServices[3].tag}</text>
           </g>
