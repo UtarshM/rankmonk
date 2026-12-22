@@ -114,7 +114,7 @@ export function PricingModal({ isOpen, onClose, onSuccess }: PricingModalProps) 
             Subscribe to Access Rank Monk Console
           </h2>
           <p style={{ fontSize: '0.82rem', color: '#6f5a4c', maxWidth: '480px', margin: '0 auto 16px', lineHeight: 1.5 }}>
-            Choose a plan to unlock humanized articles, AI visibility tracking, and outreach.
+            Choose a plan to unlock humanized articles, SEO audits, and AI visibility tracking.
           </p>
         </div>
 

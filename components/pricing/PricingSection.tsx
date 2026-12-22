@@ -9,7 +9,7 @@ export function PricingSection() {
           <span className="eyebrow">Predictable Pricing</span>
           <h2>Pick your pace. Three simple plans.</h2>
           <p className="lead" style={{ margin: '0 auto' }}>
-            Humanized articles, social posts, AI visibility tracking and outreach on one 6-month plan.
+            Humanized articles, social posts, SEO audits and AI visibility tracking on one 6-month plan.
           </p>
         </div>
 
