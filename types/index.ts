@@ -16,12 +16,15 @@ export interface PlanLimits {
   promptsPerMonth: number;
   citedDomainContent: boolean;
   websiteAudit: 'One-time' | 'Monthly' | null;
-  /** Backlink outreach over the 6-month plan */
+  /** Backlink outreach over the 6-month plan (not built yet: show with BACKLINK_OUTREACH_LABEL) */
   backlinks: number;
   reporting: string;
 }
 
 export const PLAN_MONTHS = 6;
+
+/** Backlink outreach is not live in the dashboard yet; show this wherever plan backlinks are listed. */
+export const BACKLINK_OUTREACH_LABEL = 'Coming soon';
 
 export const PLAN_CONFIG: Record<PlanTier, PlanLimits> = {
   seed: {

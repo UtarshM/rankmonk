@@ -418,7 +418,7 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
       )}
 
       {/* 2. Top 4 Brand Scores Row: 2 in line 1, 2 in line 2 on mobile (< lg), 4 in line on desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         {/* Card 1: Brand Health Score */}
         <div className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 shadow-xs sm:shadow-sm flex flex-col justify-between hover:border-slate-300 transition-all relative">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
@@ -426,7 +426,7 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
               <div className="p-1 sm:p-1.5 rounded-lg bg-emerald-50 text-emerald-600 shrink-0">
                 <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </div>
-              <h3 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+              <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight break-words min-w-0">
                 Brand Health
               </h3>
             </div>
@@ -489,7 +489,7 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
               <div className="p-1 sm:p-1.5 rounded-lg bg-purple-50 text-purple-600 shrink-0">
                 <Radio className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </div>
-              <h3 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+              <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight break-words min-w-0">
                 Tone of Voice
               </h3>
             </div>
@@ -551,7 +551,7 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
               <div className="p-1 sm:p-1.5 rounded-lg bg-blue-50 text-blue-600 shrink-0">
                 <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </div>
-              <h3 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+              <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight break-words min-w-0">
                 Audience Fit
               </h3>
             </div>
@@ -613,7 +613,7 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
               <div className="p-1 sm:p-1.5 rounded-lg bg-pink-50 text-pink-600 shrink-0">
                 <Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </div>
-              <h3 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+              <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight break-words min-w-0">
                 Visual Identity
               </h3>
             </div>
@@ -670,21 +670,21 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
       </div>
 
       {/* 3. Middle 3 Profile Cards (Brand Profile, Visual Identity, Brand Voice) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Card 1: Brand Profile */}
         <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
+            <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-1.5 shrink-0">
                 <Target className="w-4 h-4 text-slate-600" />
                 <span>Brand Profile</span>
               </h3>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <button
                   type="button"
                   onClick={handleRefresh}
                   disabled={isRefreshing}
-                  className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                   title="Run live AI re-analysis on domain"
                 >
                   <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -785,17 +785,17 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
         {/* Card 2: Visual Identity */}
         <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
+            <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-1.5 shrink-0">
                 <Palette className="w-4 h-4 text-pink-500" />
                 <span>Visual Identity</span>
               </h3>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <button
                   type="button"
                   onClick={handleRefresh}
                   disabled={isRefreshing}
-                  className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                   title="Scan live website HTML and CSS for exact brand colors"
                 >
                   <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -1117,9 +1117,9 @@ export function BrandingStudio({ project, onRefreshBrand, onNavigateTab }: Brand
         </div>
 
         {/* Card 3: Brand Voice */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow lg:col-span-2 xl:col-span-1">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
+            <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-1.5 shrink-0">
                 <Radio className="w-4 h-4 text-purple-600" />
                 <span>Brand Voice</span>

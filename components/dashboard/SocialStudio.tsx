@@ -112,21 +112,38 @@ export function SocialStudio({ project, user, mediaAssets = [], initialDraft, on
     setPreviewPlatform(p);
   };
 
-  // AI Brand Voice Caption Generator
-  const handleGenerateAiCaption = () => {
-    const generated = `🔥 Modern organic growth isn't about chasing algorithms—it's about building verified authority.
-
-At ${brandName}, we're calibrating continuous AEO & SEO velocity across all search platforms.
-
-✅ Autonomous 1-click remedies
-✅ High-trust citations in ChatGPT, Gemini & Claude
-✅ Consistent multi-channel presence
-
-What’s your primary organic focus this quarter? Let us know in the comments below! 👇
-
-#${brandName.replace(/\s+/g, '')} #OrganicGrowth #DigitalStrategy #BrandAuthority #2026Launch`;
-    setPostText(generated);
-    showToast('✨ Caption generated in your verified brand voice!');
+  // AI Brand Voice caption: written by Claude on the server from this brand's profile
+  const [isWritingCaption, setIsWritingCaption] = useState(false);
+  const handleGenerateAiCaption = async () => {
+    if (isWritingCaption) return;
+    setIsWritingCaption(true);
+    try {
+      const res = await fetch('/api/ai/social-caption', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          platform: previewPlatform,
+          brandName,
+          domain,
+          industry: project?.industry || project?.category || '',
+          description: project?.brandPositioning || project?.summary || '',
+          voiceTags: project?.voiceTags || [],
+          topic: postText.trim()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        showToast(data.error || 'Could not write a caption right now. Please try again.');
+        return;
+      }
+      const tags = Array.isArray(data.hashtags) && data.hashtags.length ? `\n\n${data.hashtags.join(' ')}` : '';
+      setPostText(`${data.caption}${tags}`);
+      showToast('✨ Caption written in your brand voice. Edit it before posting.');
+    } catch {
+      showToast('Could not reach the AI writer. Check your connection and try again.');
+    } finally {
+      setIsWritingCaption(false);
+    }
   };
 
   return (
@@ -177,14 +194,14 @@ What’s your primary organic focus this quarter? Let us know in the comments be
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Composer (7 cols) */}
         <div className="lg:col-span-7 bg-white border border-[#e4d6c6] rounded-3xl p-6 shadow-sm space-y-5">
-          <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-            <h3 className="font-bold text-sm text-[#2b1b12] flex items-center gap-2">
+          <div className="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-slate-100">
+            <h3 className="font-bold text-sm text-[#2b1b12] flex items-center gap-2 whitespace-nowrap">
               <Share2 className="w-4 h-4 text-[#c5a059]" />
               Create Post
             </h3>
 
             {/* Target Channel Selector Pills */}
-            <div className="flex gap-1.5 bg-[#f8f3ec] p-1 rounded-xl">
+            <div className="flex flex-wrap gap-1.5 bg-[#f8f3ec] p-1 rounded-xl">
               {[
                 { id: 'instagram' as const, label: 'Instagram', icon: Instagram },
                 { id: 'facebook' as const, label: 'Facebook', icon: Facebook },
@@ -220,10 +237,11 @@ What’s your primary organic focus this quarter? Let us know in the comments be
               <button
                 type="button"
                 onClick={handleGenerateAiCaption}
-                className="flex items-center gap-1.5 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 px-3 py-1 rounded-lg border border-purple-200 transition-colors cursor-pointer"
+                disabled={isWritingCaption}
+                className="flex items-center gap-1.5 text-xs font-bold text-purple-700 disabled:opacity-60 disabled:cursor-wait bg-purple-50 hover:bg-purple-100 px-3 py-1 rounded-lg border border-purple-200 transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3 h-3 text-purple-600" />
-                <span>✨ AI Brand Voice</span>
+                <span>{isWritingCaption ? 'Writing…' : '✨ AI Brand Voice'}</span>
               </button>
             </div>
 
@@ -379,7 +397,7 @@ What’s your primary organic focus this quarter? Let us know in the comments be
                     <div className="text-xs font-bold text-slate-900 leading-tight">
                       {brandName.toLowerCase().replace(/\s+/g, '_')}
                     </div>
-                    <div className="text-[9px] text-slate-500">Sponsored • India</div>
+                    <div className="text-[9px] text-slate-500">Just now</div>
                   </div>
                 </div>
                 <span className="text-slate-400 font-bold">•••</span>

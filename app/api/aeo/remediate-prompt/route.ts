@@ -1,3 +1,4 @@
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextRequest, NextResponse } from 'next/server';
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import { requirePaidUser, readJson, badRequest, errorResponse, rateLimit, normalizeDomain } from '@/lib/guards';
@@ -33,6 +34,8 @@ export async function POST(req: NextRequest) {
 
     const cleanPrompt = str(body.prompt, 300).replace(/^["']|["']$/g, '');
     const cleanDomain = normalizeDomain(body.domain);
+    const notOwn = assertOwnDomain(g.user, cleanDomain);
+    if (notOwn) return notOwn;
     const brandName = str(body.brandName, 120);
     const industry = str(body.industry, 160);
     const targetMarket = str(body.targetMarket, 120);

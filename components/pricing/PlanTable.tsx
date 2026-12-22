@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { storeUser } from '@/lib/clientSession';
-import { PLAN_CONFIG, PLAN_MONTHS, formatINR, type PlanLimits, type PlanTier } from '@/types';
+import { BACKLINK_OUTREACH_LABEL, PLAN_CONFIG, PLAN_MONTHS, formatINR, type PlanLimits, type PlanTier } from '@/types';
 
 interface PlanTableProps {
   /** Runs after a plan is activated. Defaults to opening the dashboard. */
@@ -64,9 +64,9 @@ const ROWS: { label: string; note?: string; benefit: string; cell: (p: PlanLimit
   },
   {
     label: 'Backlink outreach',
-    note: `over ${PLAN_MONTHS} months`,
+    note: 'Not live yet',
     benefit: 'Higher authority, everything ranks and gets cited faster',
-    cell: (p) => ({ value: String(p.backlinks) })
+    cell: () => ({ value: BACKLINK_OUTREACH_LABEL, muted: true })
   },
   {
     label: 'Visibility reporting',

@@ -503,9 +503,9 @@ export function BlogsWorkspace({ project, user, onRefreshBrand }: BlogsWorkspace
     <div className="space-y-3 sm:space-y-8 animate-fade-in max-w-[1600px] mx-auto pb-12">
       {/* 1. Header with Tech Stack Detection & Integrations */}
       <div className="space-y-2 sm:space-y-3 pb-2 sm:pb-3 border-b border-[#e4d6c6]/60">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
-          <div>
-            <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg sm:text-3xl font-black text-[#2b1b12] tracking-tight">
                 Blogs & Content Engine
               </h1>
@@ -543,12 +543,12 @@ export function BlogsWorkspace({ project, user, onRefreshBrand }: BlogsWorkspace
         </div>
 
         {/* Smart Detection Alert Banner */}
-        <div className="p-2 sm:p-3 bg-gradient-to-r from-[#faf6f0] via-white to-[#faf6f0] border border-[#e4d6c6] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2.5 text-xs text-[#2b1b12]">
-          <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="p-2 sm:p-3 bg-gradient-to-r from-[#faf6f0] via-white to-[#faf6f0] border border-[#e4d6c6] rounded-2xl flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1.5 sm:gap-2.5 text-xs text-[#2b1b12]">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#c5a059]/20 text-[#8a5b13] flex items-center justify-center font-bold text-xs shrink-0">
               ⚡
             </div>
-            <div className="text-[11px] sm:text-xs truncate">
+            <div className="text-[11px] sm:text-xs min-w-0 leading-snug break-words">
               <span className="font-bold">Platform: </span>
               <span className="font-semibold text-[#6f5a4c]">{techStack.description}</span>
             </div>
@@ -584,7 +584,7 @@ export function BlogsWorkspace({ project, user, onRefreshBrand }: BlogsWorkspace
               <button
                 type="button"
                 onClick={() => setIntegrationsModalOpen(true)}
-                className="px-2.5 sm:px-3 py-1 bg-[#c5a059] hover:bg-[#b38e47] text-[#2b1b12] font-black text-[10.5px] sm:text-[11px] rounded-lg transition-all cursor-pointer"
+                className="px-2.5 sm:px-3 py-1 bg-[#c5a059] hover:bg-[#b38e47] text-[#2b1b12] font-black text-[10.5px] sm:text-[11px] rounded-lg transition-all cursor-pointer whitespace-nowrap"
               >
                 Connect {techStack.label.split(' ')[0]} Now →
               </button>

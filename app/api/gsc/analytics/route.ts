@@ -1,3 +1,4 @@
+import { serverServiceAccount } from '@/lib/gsc';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSessionUser, unauthorized } from '@/lib/session';
@@ -94,11 +95,14 @@ async function handleGscQuery(req: NextRequest) {
     // 2. Resolve access token
     let accessToken = gscConfig.accessToken;
 
-    if (gscConfig.serviceAccountKey) {
+    // The customer's own key if they pasted one; otherwise Rank Monk's service account, which
+    // the customer adds as a user on their Search Console property.
+    const serviceAccountKey = gscConfig.serviceAccountKey || (!accessToken ? serverServiceAccount() : null);
+    if (serviceAccountKey) {
       try {
-        const sa = typeof gscConfig.serviceAccountKey === 'string'
-          ? JSON.parse(gscConfig.serviceAccountKey)
-          : gscConfig.serviceAccountKey;
+        const sa = typeof serviceAccountKey === 'string'
+          ? JSON.parse(serviceAccountKey)
+          : serviceAccountKey;
         accessToken = await getAccessTokenFromServiceAccount(sa);
       } catch (authErr: any) {
         return NextResponse.json({
@@ -114,7 +118,7 @@ async function handleGscQuery(req: NextRequest) {
       return NextResponse.json({
         success: false,
         connected: false,
-        error: 'No valid Google OAuth token or Service Account key found.',
+        error: 'Search Console is not set up on this server yet. Paste your own Google service account key under Advanced, or contact support.',
         data: getZeroData()
       });
     }

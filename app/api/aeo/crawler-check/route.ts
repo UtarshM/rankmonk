@@ -1,3 +1,4 @@
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextRequest, NextResponse } from 'next/server';
 import { requirePaidUser, readJson, badRequest, errorResponse, rateLimit, normalizeDomain } from '@/lib/guards';
 import { safeFetch } from '@/lib/safeFetch';
@@ -66,7 +67,24 @@ function parseRobots(txt: string): RobotsGroup[] {
   return groups;
 }
 
-/** Blocked only when the matching group disallows the whole site; Partial for narrower disallows. */
+const TECHNICAL_SEGMENTS = new Set([
+  'api', 'cdn-cgi', '_next', 'static', 'assets', 'admin', 'wp-admin', 'wp-includes', 'wp-json', 'wp-login.php',
+  'administrator', 'cart', 'checkout', 'account', 'accounts', 'my-account', 'login', 'logout', 'signin', 'sign-in',
+  'signup', 'sign-up', 'register', 'auth', 'oauth', 'search', 'private', 'tmp', 'temp', 'cgi-bin', 'internal',
+  'dashboard', 'settings', 'user', 'users', 'profile', 'basket', 'order', 'orders', 'feed', 'preview', 'draft',
+  'drafts', 'trackback', 'xmlrpc.php', 'graphql', '.well-known', 'embed', 'out', 'redirect', 'go', 'share'
+]);
+
+/** True for disallow paths that only hide technical/private areas (or query/file patterns), not content sections. */
+function isTechnicalPath(path: string): boolean {
+  if (/[?=&]/.test(path)) return true; // query-string patterns
+  if (/\*\.[a-z0-9]+\$?$/i.test(path)) return true; // file-type patterns like /*.json$
+  const first = path.replace(/^\/+/, '').replace(/^\*+\/?/, '').split(/[/*$]/)[0].toLowerCase();
+  if (!first) return false;
+  return TECHNICAL_SEGMENTS.has(first) || first.startsWith('_') || first.startsWith('wp-');
+}
+
+/** Blocked when the whole site is disallowed; Partial only when real content sections are disallowed. */
 function evaluateBot(groups: RobotsGroup[], tokens: string[]): { status: BotStatus; matchedGroup: string | null; directive: string } {
   let matched = groups.filter((g) => g.agents.some((a) => tokens.includes(a)));
   let matchedGroup: string | null = matched.length ? matched[0].agents.find((a) => tokens.includes(a)) || null : null;
@@ -84,7 +102,8 @@ function evaluateBot(groups: RobotsGroup[], tokens: string[]): { status: BotStat
   const wholeSite = disallows.some((r) => r.path === '/' || r.path === '/*');
   const rootAllowed = rules.some((r) => r.type === 'allow' && (r.path === '/' || r.path === '/*'));
   if (wholeSite && !rootAllowed) return { status: 'Blocked', matchedGroup, directive };
-  if (disallows.length) return { status: 'Partial', matchedGroup, directive };
+  // Narrow technical/private disallows (/api/, /cdn-cgi/, /admin, ...) don't limit AI visibility.
+  if (disallows.some((r) => !isTechnicalPath(r.path))) return { status: 'Partial', matchedGroup, directive };
   return { status: 'Allowed', matchedGroup, directive };
 }
 
@@ -130,6 +149,8 @@ export async function POST(req: NextRequest) {
     const body = await readJson(req);
     if (!body) return badRequest('Invalid request body');
     const cleanDomain = normalizeDomain(body.domain);
+    const notOwn = assertOwnDomain(g.user, cleanDomain);
+    if (notOwn) return notOwn;
     if (!cleanDomain) return badRequest('A valid domain is required');
     const brandName = typeof body.brandName === 'string' ? body.brandName.trim().slice(0, 120) : '';
 

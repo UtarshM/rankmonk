@@ -52,72 +52,6 @@ const FORMATS = [
   { id: '16:9', name: 'Landscape', size: '1200 × 675', platform: 'Blog & Twitter/X', icon: '▬' }
 ];
 
-const DEFAULT_DEMO_ASSETS = [
-  {
-    id: 'services_poster_sq',
-    url: '/generated-media/officex_services_poster.png',
-    rawImageUrl: '/generated-media/diwali_masterpiece_ultra.jpg',
-    headline: 'Autonomous Digital & Enterprise Operations',
-    subheadline: 'The operating system to streamline workflows, scale search citations, and maximize digital growth.',
-    badge: 'ENTERPRISE PLATFORM',
-    cta: 'Explore Solutions ↗',
-    caption: '🚀 Transforming modern operations and digital presence. Empower your team with autonomous search intelligence, automated content pipelines, and unified analytics.',
-    hashtags: ['#Enterprise', '#Innovation', '#DigitalGrowth', '#AEO'],
-    ratio: '1:1',
-    format: 'Square',
-    postStyle: 'services_showcase',
-    engine: 'Rank Monk Enterprise Bento Poster Engine',
-    created_at: new Date().toISOString()
-  },
-  {
-    id: 'services_poster_story',
-    url: '/generated-media/officex_services_poster_story.png',
-    rawImageUrl: '/generated-media/diwali_story_masterpiece_ultra.jpg',
-    headline: 'Autonomous Digital & Enterprise Operations',
-    subheadline: 'The operating system to streamline workflows, scale search citations, and maximize digital growth.',
-    badge: 'ENTERPRISE PLATFORM',
-    cta: 'Explore Solutions ↗',
-    caption: '📱 Mobile Story Creative: Streamline your enterprise operations and citations seamlessly. Tap link in bio to learn more! 🚀',
-    hashtags: ['#Innovation', '#StoryCreative', '#Enterprise'],
-    ratio: '9:16',
-    format: 'Story',
-    postStyle: 'services_showcase',
-    engine: 'Rank Monk Enterprise Bento Poster Engine (Vertical Story)',
-    created_at: new Date().toISOString()
-  },
-  {
-    id: 'festive_poster_sq',
-    url: '/generated-media/diwali_festive_poster_square.png',
-    rawImageUrl: '/generated-media/diwali_masterpiece_ultra.jpg',
-    headline: 'Happy Celebrations Warmest Wishes',
-    subheadline: 'May the festive season illuminate your journey with boundless prosperity, peace, and enduring success.',
-    badge: 'FESTIVE GREETINGS',
-    cta: 'Warm Wishes ✦',
-    caption: '✨ Wishing you and your loved ones a joyful and prosperous celebration! May new opportunities and growth illuminate the journey ahead.',
-    hashtags: ['#Celebration', '#FestiveSeason', '#Growth', '#Prosperity'],
-    ratio: '1:1',
-    format: 'Square',
-    postStyle: 'festive_greeting',
-    engine: 'AI Generative Media Studio 8K Ultra',
-    created_at: new Date().toISOString()
-  },
-  {
-    id: 'festive_poster_story',
-    url: '/generated-media/diwali_festive_poster_story.png',
-    rawImageUrl: '/generated-media/diwali_story_masterpiece_ultra.jpg',
-    headline: 'Happy Celebrations Warmest Wishes',
-    subheadline: 'May the festive season illuminate your journey with boundless prosperity, peace, and enduring success.',
-    badge: 'FESTIVE GREETINGS',
-    cta: 'Warm Wishes ✦',
-    caption: '✨ Warm festive greetings from our team! Celebrating shared prosperity and luminous journeys ahead. 🌟',
-    hashtags: ['#Celebrations', '#StoryCreative', '#FestiveSeason'],
-    ratio: '9:16',
-    format: 'Story',
-    postStyle: 'festive_greeting',
-    engine: 'AI Generative Media Studio (Vertical Story)',
-    created_at: new Date().toISOString()
-  }
-];
 
 export function MediaStudio({
   project,
@@ -136,7 +70,7 @@ export function MediaStudio({
   const [selectedTheme, setSelectedTheme] = useState<'auto' | 'light' | 'dark'>('auto');
   const [generating, setGenerating] = useState(false);
   const [activeAsset, setActiveAsset] = useState<any>(
-    mediaAssets && mediaAssets.length > 0 ? mediaAssets[0] : DEFAULT_DEMO_ASSETS[0]
+    mediaAssets && mediaAssets.length > 0 ? mediaAssets[0] : null
   );
   const [copiedCaptionToast, setCopiedCaptionToast] = useState(false);
   const [referenceFile, setReferenceFile] = useState<string | null>(null);
@@ -152,8 +86,6 @@ export function MediaStudio({
   useEffect(() => {
     if (mediaAssets && mediaAssets.length > 0) {
       setActiveAsset(mediaAssets[0]);
-    } else if (!activeAsset) {
-      setActiveAsset(DEFAULT_DEMO_ASSETS[0]);
     }
   }, [mediaAssets]);
 
@@ -281,7 +213,7 @@ export function MediaStudio({
 
           <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-            <span>FLUX.1 Neural + Bedrock Studio</span>
+            <span>Claude copy + FLUX.1 images</span>
           </div>
         </div>
       </div>
@@ -328,26 +260,13 @@ export function MediaStudio({
                 <span>Aspect Ratio &amp; Canvas</span>
               </label>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 2xl:grid-cols-4 gap-2">
                 {FORMATS.map((f) => (
                   <button
                     key={f.id}
                     type="button"
                     onClick={() => {
                       setActiveFormat(f.id);
-                      if (activeAsset?.id?.startsWith('services_poster') || activeAsset?.id?.startsWith('officex_services_poster')) {
-                        if (f.id === '9:16') {
-                          setActiveAsset(DEFAULT_DEMO_ASSETS[1]);
-                        } else {
-                          setActiveAsset(DEFAULT_DEMO_ASSETS[0]);
-                        }
-                      } else if (activeAsset?.id?.startsWith('festive_poster') || activeAsset?.id?.startsWith('diwali_festive_poster')) {
-                        if (f.id === '9:16') {
-                          setActiveAsset(DEFAULT_DEMO_ASSETS[3]);
-                        } else {
-                          setActiveAsset(DEFAULT_DEMO_ASSETS[2]);
-                        }
-                      }
                     }}
                     className={`rounded-xl border p-2.5 text-center transition-all cursor-pointer flex flex-col justify-between ${
                       activeFormat === f.id
@@ -356,7 +275,7 @@ export function MediaStudio({
                     }`}
                   >
                     <div className="text-sm font-mono mb-1">{f.icon}</div>
-                    <p className="text-xs font-bold leading-tight truncate">{f.name}</p>
+                    <p className={`text-xs font-bold leading-tight truncate ${activeFormat === f.id ? '!text-white' : 'text-[#2b1b12]'}`}>{f.name}</p>
                     <p className={`text-[10px] mt-0.5 truncate ${activeFormat === f.id ? 'text-amber-200' : 'text-slate-400'}`}>
                       {f.id}
                     </p>
@@ -862,7 +781,7 @@ export function MediaStudio({
 
           <div className="flex items-center justify-between text-xs text-white/70 pt-2 border-t border-white/10 shrink-0">
             <div className="flex items-center gap-2">
-              <span>Engine: <strong className="text-white">{activeAsset.engine || 'FLUX.1 Neural + Bedrock Studio'}</strong></span>
+              <span>Engine: <strong className="text-white">{activeAsset.engine || 'Claude copy + FLUX.1 images'}</strong></span>
             </div>
             <div className="flex items-center gap-3">
               <button

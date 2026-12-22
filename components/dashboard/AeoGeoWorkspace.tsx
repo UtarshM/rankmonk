@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   Zap,
@@ -141,6 +141,23 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
       localStorage.setItem(
         `rm_aeo_score_${cleanDomain.toLowerCase()}`,
         JSON.stringify({ overallAeoScore: score, estimated: true, updatedAt: new Date().toISOString() })
+      );
+    } catch {}
+  };
+
+  // The batch audit score is what this tab headlines, so Reports / Dashboard read it from here.
+  const saveBatchAudit = (data: any) => {
+    if (typeof data?.overallAeoScore !== 'number' || !cleanDomain) return;
+    try {
+      localStorage.setItem(
+        `rankmonk_aeo_batch_${cleanDomain.toLowerCase()}`,
+        JSON.stringify({
+          overallAeoScore: data.overallAeoScore,
+          promptCount: data.promptCount,
+          requestedPromptCount: data.requestedPromptCount,
+          estimated: true,
+          updatedAt: data.generatedAt || new Date().toISOString()
+        })
       );
     } catch {}
   };
@@ -374,8 +391,11 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
     }
   };
 
-  // Initial load
+  // Initial load: guarded so StrictMode's double effect run doesn't send every request twice.
+  const initialLoadKeyRef = useRef<string | null>(null);
   useEffect(() => {
+    if (initialLoadKeyRef.current === cleanDomain) return;
+    initialLoadKeyRef.current = cleanDomain;
     fetchOverview();
     fetchCrawler();
     fetchLlmTxt();
@@ -406,7 +426,6 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success && json.data) {
         setSimResult(json.data);
-        saveAeoScore(json.data.overallAeoScore);
         showToast('✓ AI citation estimate ready');
       } else {
         handleApiFailure(res, json);
@@ -463,7 +482,11 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
   };
 
   // Large-Scale AEO Batch Audit across 10, 30, 50, 100, 200 real prompts
+  const batchInFlightRef = useRef<string | null>(null);
   const handleRunBatchAudit = async (count = promptScope) => {
+    const flightKey = `${cleanDomain}:${count}`;
+    if (batchInFlightRef.current === flightKey) return; // same audit already running
+    batchInFlightRef.current = flightKey;
     setLoadingBatchAudit(true);
     showToast(`Estimating AI visibility for ${count} buyer prompts...`);
     try {
@@ -481,7 +504,10 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success && json.data) {
         setBatchAuditData(json.data);
-        showToast(`✓ AI estimate ready for ${json.data.promptCount ?? count} prompts`);
+        saveBatchAudit(json.data);
+        const done = json.data.promptCount ?? count;
+        const asked = json.data.requestedPromptCount ?? count;
+        showToast(done < asked ? `AI estimate ready: ${done} of ${asked} prompts evaluated (${asked - done} failed)` : `✓ AI estimate ready for ${done} prompts`);
       } else {
         handleApiFailure(res, json);
       }
@@ -489,6 +515,7 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
       console.warn('Batch audit failed:', e);
       showToast('Error during batch audit');
     } finally {
+      if (batchInFlightRef.current === flightKey) batchInFlightRef.current = null;
       setLoadingBatchAudit(false);
     }
   };
@@ -538,27 +565,14 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
   const auditedList = batchAuditData?.auditedQueries || [];
   const totalAudited = auditedList.length;
 
-  const chatgptCitedCount = auditedList.filter((q: any) => q.chatgpt?.cited).length;
-  const chatgptPct = totalAudited > 0
-    ? Math.round((chatgptCitedCount / totalAudited) * 100)
-    : (batchAuditData?.modelPerformance?.find((m: any) => m.model?.toLowerCase().includes('chatgpt'))?.winRate ?? overviewData?.models?.find((m: any) => m.id === 'chatgpt')?.score ?? 0);
+  // Every per-prompt figure comes from one model's estimate, so there is a single combined number.
+  const aiEstimateCitedCount = auditedList.filter((q: any) => q.status ? q.status !== 'Citation Gap' : q.chatgpt?.cited).length;
+  const aiEstimatePct = totalAudited > 0 ? Math.round((aiEstimateCitedCount / totalAudited) * 100) : 0;
+  const requestedPromptCount: number = batchAuditData?.requestedPromptCount ?? totalAudited;
+  const failedPromptCount = Math.max(0, requestedPromptCount - totalAudited);
+  const evaluatedNote = failedPromptCount > 0 ? `${totalAudited} of ${requestedPromptCount} evaluated, ${failedPromptCount} failed` : '';
 
-  const geminiCitedCount = auditedList.filter((q: any) => q.gemini?.cited).length;
-  const geminiPct = totalAudited > 0
-    ? Math.round((geminiCitedCount / totalAudited) * 100)
-    : (batchAuditData?.modelPerformance?.find((m: any) => m.model?.toLowerCase().includes('gemini'))?.winRate ?? overviewData?.models?.find((m: any) => m.id === 'gemini')?.score ?? 0);
-
-  const perplexityCitedCount = auditedList.filter((q: any) => q.perplexity?.cited).length;
-  const perplexityPct = totalAudited > 0
-    ? Math.round((perplexityCitedCount / totalAudited) * 100)
-    : (batchAuditData?.modelPerformance?.find((m: any) => m.model?.toLowerCase().includes('perplexity'))?.winRate ?? overviewData?.models?.find((m: any) => m.id === 'perplexity')?.score ?? 0);
-
-  const claudeCitedCount = auditedList.filter((q: any) => q.claude?.cited).length;
-  const claudePct = totalAudited > 0
-    ? Math.round((claudeCitedCount / totalAudited) * 100)
-    : (batchAuditData?.modelPerformance?.find((m: any) => m.model?.toLowerCase().includes('claude'))?.winRate ?? overviewData?.models?.find((m: any) => m.id === 'claude')?.score ?? 0);
-
-  const realOverallScore = batchAuditData?.overallAeoScore ?? (totalAudited > 0 ? Math.round((chatgptPct + geminiPct + perplexityPct + claudePct) / 4) : (overviewData?.overallAeoScore ?? 0));
+  const realOverallScore = batchAuditData?.overallAeoScore ?? (totalAudited > 0 ? aiEstimatePct : (overviewData?.overallAeoScore ?? 0));
   const realSoV = batchAuditData?.shareOfVoice ?? overviewData?.shareOfVoice ?? 0;
   const sentimentPositive: number | null = typeof overviewData?.sentimentDistribution?.positive === 'number' ? overviewData.sentimentDistribution.positive : null;
   const geoScore: number | null = typeof crawlerData?.overallCrawlerReadiness === 'number' ? crawlerData.overallCrawlerReadiness : null;
@@ -1017,143 +1031,38 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
                   <span>{realOverallScore}% Grounding Presence</span>
                 </span>
                 <span className="text-[11px] text-[#7a5242] font-mono font-bold">
-                  {cleanDomain} • {totalAudited > 0 ? `${totalAudited} Prompts Evaluated` : `${promptScope} Prompts Scope`}
+                  {cleanDomain} • {totalAudited > 0 ? (failedPromptCount > 0 ? `${totalAudited} of ${requestedPromptCount} evaluated (${failedPromptCount} failed)` : `${totalAudited} Prompts Evaluated`) : `${promptScope} Prompts Scope`}
                 </span>
               </div>
             </div>
 
-            {/* Per-engine cards (AI estimates from the batch audit) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {/* 1. ChatGPT Search */}
-              <div className={`p-4 rounded-2xl bg-white border transition-all space-y-2 shadow-xs ${
-                chatgptPct > 0 ? 'border-emerald-300 hover:border-emerald-500' : 'border-[#e4d6c6]'
+            {/* One combined AI estimate: a single model produced every figure, so engines are not scored separately */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
+              <div className={`lg:col-span-1 p-4 rounded-2xl bg-white border transition-all space-y-2 shadow-xs ${
+                totalAudited > 0 && aiEstimatePct > 0 ? 'border-emerald-300' : 'border-[#e4d6c6]'
               }`}>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${chatgptPct > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
-                    <span className="text-xs font-black text-[#2b1b12]">ChatGPT Search</span>
-                  </div>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-black border ${
-                    chatgptPct > 0
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                      : 'bg-rose-50 text-rose-800 border-rose-200'
-                  }`}>
-                    {chatgptPct}% Cited
-                  </span>
+                  <span className="text-xs font-black text-[#2b1b12]">Combined AI estimate</span>
+                  <EstimateBadge show={totalAudited > 0} />
                 </div>
-                <div className={`text-xs font-bold ${chatgptPct > 0 ? 'text-emerald-700' : 'text-slate-500'}`}>
-                  {chatgptPct > 0 ? `Likely cited (${chatgptCitedCount}/${totalAudited})` : totalAudited > 0 ? 'Not likely cited' : 'No data yet'}
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-3xl font-black text-[#2b1b12] font-editorial">{totalAudited > 0 ? `${aiEstimatePct}%` : '—'}</span>
+                  <span className="text-xs text-[#6f5a4c] font-bold">of prompts likely cite {brandName}</span>
                 </div>
                 <p className="text-[11px] text-[#6f5a4c] leading-relaxed">
                   {totalAudited > 0
-                    ? `AI estimate across ${totalAudited} prompt(s). ChatGPT itself was not queried.`
+                    ? `${aiEstimateCitedCount} of ${totalAudited} evaluated prompts${evaluatedNote ? ` (${evaluatedNote})` : ''}. Estimated by one AI model.`
                     : 'Run the prompt audit to get an estimate.'}
                 </p>
-                <div className="pt-1.5 border-t border-[#f1e8dc] flex items-center justify-between text-[10px] text-[#7a5242] font-mono">
-                  <EstimateBadge show={totalAudited > 0} />
-                  <span className={chatgptPct > 0 ? 'text-emerald-700 font-bold' : 'text-slate-400'}>
-                    {chatgptPct > 0 ? '● Likely cited' : '○ Gap'}
-                  </span>
-                </div>
               </div>
-
-              {/* 2. Google Gemini */}
-              <div className={`p-4 rounded-2xl bg-white border transition-all space-y-2 shadow-xs ${
-                geminiPct > 0 ? 'border-blue-300 hover:border-blue-500' : 'border-[#e4d6c6]'
-              }`}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${geminiPct > 0 ? 'bg-blue-500 animate-pulse' : 'bg-slate-300'}`} />
-                    <span className="text-xs font-black text-[#2b1b12]">Google Gemini</span>
+              <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                {['ChatGPT Search', 'Google Gemini', 'Perplexity AI', 'Claude'].map((engine) => (
+                  <div key={engine} className="p-3 rounded-2xl bg-[#faf8f5] border border-[#e4d6c6] flex flex-col justify-between gap-1.5">
+                    <span className="text-xs font-black text-[#2b1b12]">{engine}</span>
+                    <span className="text-[10px] font-bold text-[#7a5242] uppercase tracking-wider">Not queried directly</span>
+                    <span className="text-[10px] text-[#6f5a4c] leading-snug">Covered by the combined estimate</span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-black border ${
-                    geminiPct > 0
-                      ? 'bg-blue-50 text-blue-800 border-blue-300'
-                      : 'bg-rose-50 text-rose-800 border-rose-200'
-                  }`}>
-                    {geminiPct}% Cited
-                  </span>
-                </div>
-                <div className={`text-xs font-bold ${geminiPct > 0 ? 'text-blue-700' : 'text-slate-500'}`}>
-                  {geminiPct > 0 ? `Likely cited (${geminiCitedCount}/${totalAudited})` : totalAudited > 0 ? 'Not likely cited' : 'No data yet'}
-                </div>
-                <p className="text-[11px] text-[#6f5a4c] leading-relaxed">
-                  {totalAudited > 0
-                    ? `AI estimate across ${totalAudited} prompt(s). Gemini itself was not queried.`
-                    : 'Run the prompt audit to get an estimate.'}
-                </p>
-                <div className="pt-1.5 border-t border-[#f1e8dc] flex items-center justify-between text-[10px] text-[#7a5242] font-mono">
-                  <EstimateBadge show={totalAudited > 0} />
-                  <span className={geminiPct > 0 ? 'text-blue-700 font-bold' : 'text-slate-400'}>
-                    {geminiPct > 0 ? '● Likely cited' : '○ Gap'}
-                  </span>
-                </div>
-              </div>
-
-              {/* 3. Perplexity AI */}
-              <div className={`p-4 rounded-2xl bg-white border transition-all space-y-2 shadow-xs ${
-                perplexityPct > 0 ? 'border-indigo-300 hover:border-indigo-500' : 'border-[#e4d6c6]'
-              }`}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${perplexityPct > 0 ? 'bg-indigo-500 animate-pulse' : 'bg-slate-300'}`} />
-                    <span className="text-xs font-black text-[#2b1b12]">Perplexity AI</span>
-                  </div>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-black border ${
-                    perplexityPct > 0
-                      ? 'bg-indigo-50 text-indigo-800 border-indigo-300'
-                      : 'bg-rose-50 text-rose-800 border-rose-200'
-                  }`}>
-                    {perplexityPct}% Cited
-                  </span>
-                </div>
-                <div className={`text-xs font-bold ${perplexityPct > 0 ? 'text-indigo-700' : 'text-slate-500'}`}>
-                  {perplexityPct > 0 ? `Likely cited (${perplexityCitedCount}/${totalAudited})` : totalAudited > 0 ? 'Not likely cited' : 'No data yet'}
-                </div>
-                <p className="text-[11px] text-[#6f5a4c] leading-relaxed">
-                  {totalAudited > 0
-                    ? `AI estimate across ${totalAudited} prompt(s). Perplexity itself was not queried.`
-                    : 'Run the prompt audit to get an estimate.'}
-                </p>
-                <div className="pt-1.5 border-t border-[#f1e8dc] flex items-center justify-between text-[10px] text-[#7a5242] font-mono">
-                  <EstimateBadge show={totalAudited > 0} />
-                  <span className={perplexityPct > 0 ? 'text-indigo-700 font-bold' : 'text-slate-400'}>
-                    {perplexityPct > 0 ? '● Likely cited' : '○ Gap'}
-                  </span>
-                </div>
-              </div>
-
-              {/* 4. Claude */}
-              <div className={`p-4 rounded-2xl bg-white border transition-all space-y-2 shadow-xs ${
-                claudePct > 0 ? 'border-amber-300 hover:border-amber-500' : 'border-[#e4d6c6]'
-              }`}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${claudePct > 0 ? 'bg-amber-500 animate-pulse' : 'bg-slate-300'}`} />
-                    <span className="text-xs font-black text-[#2b1b12]">Claude</span>
-                  </div>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-black border ${
-                    claudePct > 0
-                      ? 'bg-amber-50 text-amber-800 border-amber-300'
-                      : 'bg-rose-50 text-rose-800 border-rose-200'
-                  }`}>
-                    {claudePct}% Cited
-                  </span>
-                </div>
-                <div className={`text-xs font-bold ${claudePct > 0 ? 'text-amber-700' : 'text-slate-500'}`}>
-                  {claudePct > 0 ? `Likely cited (${claudeCitedCount}/${totalAudited})` : totalAudited > 0 ? 'Not likely cited' : 'No data yet'}
-                </div>
-                <p className="text-[11px] text-[#6f5a4c] leading-relaxed">
-                  {totalAudited > 0
-                    ? `AI estimate across ${totalAudited} prompt(s). Claude itself was not queried.`
-                    : 'Run the prompt audit to get an estimate.'}
-                </p>
-                <div className="pt-1.5 border-t border-[#f1e8dc] flex items-center justify-between text-[10px] text-[#7a5242] font-mono">
-                  <EstimateBadge show={totalAudited > 0} />
-                  <span className={claudePct > 0 ? 'text-amber-700 font-bold' : 'text-slate-400'}>
-                    {claudePct > 0 ? '● Likely cited' : '○ Gap'}
-                  </span>
-                </div>
+                ))}
               </div>
             </div>
 
@@ -1200,7 +1109,7 @@ export function AeoGeoWorkspace({ project, user, onNavigateTab }: AeoGeoWorkspac
                 <div className={`h-full rounded-full transition-all duration-700 ${realOverallScore > 0 ? 'bg-emerald-500' : 'bg-slate-300'}`} style={{ width: `${realOverallScore}%` }} />
               </div>
               <p className="text-[11px] text-[#6f5a4c] font-medium pt-0.5 truncate">
-                {totalAudited > 0 ? `Across ${totalAudited} live evaluated prompts` : 'Run audit to calculate presence'}
+                {totalAudited > 0 ? (failedPromptCount > 0 ? `${totalAudited} of ${requestedPromptCount} prompts evaluated (${failedPromptCount} failed)` : `Across ${totalAudited} evaluated prompts`) : 'Run audit to calculate presence'}
               </p>
             </div>
 

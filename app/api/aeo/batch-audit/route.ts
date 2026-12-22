@@ -1,3 +1,4 @@
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextRequest, NextResponse } from 'next/server';
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import { requirePaidUser, readJson, badRequest, errorResponse, rateLimit, normalizeDomain } from '@/lib/guards';
@@ -62,6 +63,10 @@ export async function POST(req: NextRequest) {
     if (!body) return badRequest('Invalid request body');
 
     const cleanDomain = normalizeDomain(body.domain);
+
+    const notOwn = assertOwnDomain(g.user, cleanDomain);
+
+    if (notOwn) return notOwn;
     if (!cleanDomain) return badRequest('A valid domain is required');
     const cleanBrand = str(body.brandName, 120);
     if (!cleanBrand) return badRequest('Brand name is required');
@@ -106,23 +111,74 @@ Action 3`;
     let queries: AuditedQueryItem[] = [];
     let competitors: { name: string; share: number | null; strongIn: string }[] = [];
     let fixes: string[] = [];
+    const seen = new Set<string>();
 
+    /** Parses one "CATEGORY | CLUSTER | ... | QUERY_TEXT | GAP_REASON" line into `items`; returns false if it isn't one. */
+    const parseQueryLine = (line: string, items: AuditedQueryItem[]): boolean => {
+      const parts = line.split('|').map((p) => p.trim());
+      if (parts.length < 6) return false;
+      const [catRaw, cluster, vol, statusRaw, competitorRaw, queryRaw, gap] = parts;
+      const queryText = queryRaw.replace(/^["']|["']$/g, '').slice(0, 300);
+      const key = queryText.toLowerCase();
+      if (!queryText || seen.has(key) || /^query_text$/i.test(queryText)) return false;
+      seen.add(key);
+
+      const category = ((CATEGORIES as readonly string[]).includes(catRaw) ? catRaw : 'Best for') as AuditedQueryItem['category'];
+      const s = statusRaw.toLowerCase();
+      const status: AuditedQueryItem['status'] = s.includes('#1')
+        ? 'Cited #1'
+        : s.includes('#2')
+        ? 'Position #2'
+        : s.includes('#3')
+        ? 'Position #3'
+        : 'Citation Gap';
+      const isWinning = status !== 'Citation Gap';
+      const competitor = competitorRaw && !/^unknown$/i.test(competitorRaw) ? competitorRaw.slice(0, 120) : 'Unknown';
+      const pos = isWinning ? `Likely mentioned (${status})` : competitor !== 'Unknown' ? `${competitor} likely cited` : 'Not likely cited';
+      const estimate = { cited: isWinning, position: pos };
+
+      items.push({
+        id: `q-${items.length + 1}`,
+        query: queryText,
+        category,
+        cluster: cluster.slice(0, 80) || category,
+        intentRationale: '',
+        estVolume: vol && !/^unknown$/i.test(vol) ? vol.slice(0, 30) : 'unknown',
+        status,
+        gemini: estimate,
+        chatgpt: estimate,
+        perplexity: estimate,
+        claude: estimate,
+        topCompetitorCited: isWinning ? cleanBrand : competitor,
+        modelSnippet: isWinning
+          ? `AI estimate: ${cleanBrand} is likely to be mentioned for this prompt.`
+          : `AI estimate: ${cleanBrand} is unlikely to be mentioned${competitor !== 'Unknown' ? `; ${competitor} is more likely` : ''}.`,
+        gapReason: gap ? gap.slice(0, 400) : undefined
+      });
+      return true;
+    };
+
+    const ask = async (modelId: string, text: string) => {
+      const res = await client.send(
+        new ConverseCommand({
+          modelId,
+          messages: [{ role: 'user', content: [{ text }] }],
+          inferenceConfig: { maxTokens: 8192, temperature: 0.2 }
+        })
+      );
+      return res.output?.message?.content?.[0]?.text?.trim() || '';
+    };
+
+    let workingModel: string | null = null;
     for (const modelId of candidateModels) {
       try {
-        const res = await client.send(
-          new ConverseCommand({
-            modelId,
-            messages: [{ role: 'user', content: [{ text: prompt }] }],
-            inferenceConfig: { maxTokens: 8192, temperature: 0.2 }
-          })
-        );
-        const rawText = res.output?.message?.content?.[0]?.text?.trim() || '';
+        const rawText = await ask(modelId, prompt);
         if (!rawText) continue;
 
         const parsedItems: AuditedQueryItem[] = [];
         const parsedCompetitors: typeof competitors = [];
         const parsedFixes: string[] = [];
-        const seen = new Set<string>();
+        seen.clear();
         let section: 'QUERIES' | 'COMPETITORS' | 'FIXES' = 'QUERIES';
 
         for (const line of rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) {
@@ -130,46 +186,7 @@ Action 3`;
           if (line.includes('=== FIXES ===')) { section = 'FIXES'; continue; }
 
           if (section === 'QUERIES' && line.includes('|')) {
-            const parts = line.split('|').map((p) => p.trim());
-            if (parts.length < 6) continue;
-            const [catRaw, cluster, vol, statusRaw, competitorRaw, queryRaw, gap] = parts;
-            const queryText = queryRaw.replace(/^["']|["']$/g, '').slice(0, 300);
-            const key = queryText.toLowerCase();
-            if (!queryText || seen.has(key) || /^query_text$/i.test(queryText)) continue;
-            seen.add(key);
-
-            const category = ((CATEGORIES as readonly string[]).includes(catRaw) ? catRaw : 'Best for') as AuditedQueryItem['category'];
-            const s = statusRaw.toLowerCase();
-            const status: AuditedQueryItem['status'] = s.includes('#1')
-              ? 'Cited #1'
-              : s.includes('#2')
-              ? 'Position #2'
-              : s.includes('#3')
-              ? 'Position #3'
-              : 'Citation Gap';
-            const isWinning = status !== 'Citation Gap';
-            const competitor = competitorRaw && !/^unknown$/i.test(competitorRaw) ? competitorRaw.slice(0, 120) : 'Unknown';
-            const pos = isWinning ? `Likely mentioned (${status})` : competitor !== 'Unknown' ? `${competitor} likely cited` : 'Not likely cited';
-            const estimate = { cited: isWinning, position: pos };
-
-            parsedItems.push({
-              id: `q-${parsedItems.length + 1}`,
-              query: queryText,
-              category,
-              cluster: cluster.slice(0, 80) || category,
-              intentRationale: '',
-              estVolume: vol && !/^unknown$/i.test(vol) ? vol.slice(0, 30) : 'unknown',
-              status,
-              gemini: estimate,
-              chatgpt: estimate,
-              perplexity: estimate,
-              claude: estimate,
-              topCompetitorCited: isWinning ? cleanBrand : competitor,
-              modelSnippet: isWinning
-                ? `AI estimate: ${cleanBrand} is likely to be mentioned for this prompt.`
-                : `AI estimate: ${cleanBrand} is unlikely to be mentioned${competitor !== 'Unknown' ? `; ${competitor} is more likely` : ''}.`,
-              gapReason: gap ? gap.slice(0, 400) : undefined
-            });
+            parseQueryLine(line, parsedItems);
           } else if (section === 'COMPETITORS' && line.includes('|')) {
             const [cName, cShare, cStrength] = line.split('|').map((p) => p.trim());
             const share = parseInt(cShare, 10);
@@ -189,10 +206,37 @@ Action 3`;
           queries = parsedItems.slice(0, numPrompts);
           competitors = parsedCompetitors.slice(0, 8);
           fixes = parsedFixes.slice(0, 8);
+          workingModel = modelId;
           break;
         }
       } catch (mErr) {
         console.warn('[AEO batch-audit] model failed', modelId, (mErr as Error).name);
+      }
+    }
+
+    // The model sometimes returns fewer usable lines than asked (malformed or duplicate rows).
+    // Ask for the missing ones (up to 2 top-up calls); whatever is still missing is reported via requestedPromptCount.
+    for (let attempt = 0; workingModel && queries.length > 0 && queries.length < numPrompts && attempt < 2; attempt++) {
+      const missing = numPrompts - queries.length;
+      const topUp = `${prompt.split('Output one line per prompt')[0]}
+Already covered (do NOT repeat these):
+${queries.map((q) => `- ${q.query}`).join('\n')}
+
+Write exactly ${missing} NEW distinct prompts. Output only those lines, pipe-separated, no header, nothing else:
+CATEGORY | CLUSTER | EST_VOLUME | STATUS | WINNING_COMPETITOR | QUERY_TEXT | GAP_REASON
+CATEGORY one of: ${CATEGORIES.map((c) => `"${c}"`).join(', ')}.
+STATUS one of: "Cited #1", "Position #2", "Position #3", "Citation Gap".`;
+      try {
+        const rawText = await ask(workingModel, topUp);
+        const before = queries.length;
+        for (const line of rawText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.includes('|'))) {
+          if (queries.length >= numPrompts) break;
+          parseQueryLine(line, queries);
+        }
+        if (queries.length === before) break; // no progress; stop retrying
+      } catch (mErr) {
+        console.warn('[AEO batch-audit] top-up failed', workingModel, (mErr as Error).name);
+        break;
       }
     }
 

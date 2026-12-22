@@ -16,7 +16,8 @@ import { ReportsWorkspace } from '@/components/dashboard/ReportsWorkspace';
 import { AeoGeoWorkspace } from '@/components/dashboard/AeoGeoWorkspace';
 import { DomainCrawlerProgress } from '@/components/domain/DomainCrawlerProgress';
 import { BugReportForm } from '@/components/dashboard/BugReportForm';
-import { PLAN_MONTHS, formatINR, getPlan } from '@/types';
+import { BACKLINK_OUTREACH_LABEL, PLAN_MONTHS, formatINR, getPlan } from '@/types';
+import { pullWorkspace, startWorkspaceSync } from '@/lib/workspaceSync';
 import { clearStoredUser, fetchUser, storeUser } from '@/lib/clientSession';
 import { semanticSortPalette } from '@/lib/brandExtractor';
 
@@ -99,6 +100,7 @@ export default function DashboardPage() {
   const [addingAdminDomain, setAddingAdminDomain] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  const [usage, setUsage] = useState<{ unlimited: boolean; articles: { used: number; limit: number }; images: { used: number; limit: number } } | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -113,6 +115,10 @@ export default function DashboardPage() {
       const cached = JSON.parse(localStorage.getItem('rankmonk_user') || 'null');
       const u = { ...signedIn, domain: signedIn.domain || (cached?.email === signedIn.email && cached.domain) || '' };
       storeUser(u);
+      // Bring this account's workspace from the server before reading browser storage below.
+      await pullWorkspace(u.email, u.domain || '');
+      startWorkspaceSync(u.email, u.domain || '');
+      fetch('/api/usage').then((r) => r.json()).then((d) => d?.success && setUsage(d.usage)).catch(() => {});
       setUser(u);
 
       if (!u.paid && u.role !== 'owner') {
@@ -156,11 +162,6 @@ export default function DashboardPage() {
           if (p.logoUrl?.includes('/assets/scalezix-logo.png') || (p.domain && p.domain.toLowerCase().includes('scalezix') && (!p.logoUrl || p.logoUrl === p.faviconUrl))) {
             p.logoUrl = 'https://scalezix.com/scalezix-logo-transparent-dark.png';
             p.faviconUrl = 'https://scalezix.com/icon.svg?icon.0drmnn7_x9d8y.svg';
-            updated = true;
-          } else if (p.domain && p.domain.toLowerCase().includes('officex') && !p.logoWordmarkUrl) {
-            p.logoUrl = 'https://www.officex.pro/_next/image?url=%2Flogo-removebg-preview.png&w=96&q=75';
-            p.logoWordmarkUrl = 'https://www.officex.pro/_next/image?url=%2Fname-removebg-preview.png&w=384&q=75';
-            p.faviconUrl = 'https://www.officex.pro/favicon.ico?favicon.3ui899go8o5d2.ico';
             updated = true;
           } else if (p.domain && p.domain.toLowerCase().includes('solospider') && (!p.logoUrl || p.logoUrl === p.faviconUrl || p.logoUrl.includes('google.com/s2/favicons'))) {
             p.logoUrl = 'https://solospider.ai/assets/solospider-logo.png';
@@ -1382,14 +1383,14 @@ export default function DashboardPage() {
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {[
-                    ['Humanized articles', `${plan.articles} over ${PLAN_MONTHS} months (${plan.articleFocus})`],
-                    ['AI image generation', `${plan.images} over ${PLAN_MONTHS} months`],
+                    ['Humanized articles', usage && !usage.unlimited ? `${usage.articles.used} of ${usage.articles.limit} used (${plan.articleFocus})` : `${plan.articles} over ${PLAN_MONTHS} months (${plan.articleFocus})`],
+                    ['AI image generation', usage && !usage.unlimited ? `${usage.images.used} of ${usage.images.limit} used` : `${plan.images} over ${PLAN_MONTHS} months`],
                     ['Social media scheduler', 'Included'],
                     ['AI engines tracked', String(plan.engines)],
                     ['Prompts tracked', `${plan.promptsPerMonth} per month`],
                     ['Content on cited domains', plan.citedDomainContent ? 'Included' : 'Analysis only'],
                     ['Website audit + fixes', plan.websiteAudit || 'Not included'],
-                    ['Backlink outreach', `${plan.backlinks} over ${PLAN_MONTHS} months`],
+                    ['Backlink outreach', BACKLINK_OUTREACH_LABEL],
                     ['Visibility reporting', plan.reporting]
                   ].map(([label, value]) => (
                     <div key={label} className="p-3 bg-[#f8f3ec] border border-[#e4d6c6] rounded-xl">

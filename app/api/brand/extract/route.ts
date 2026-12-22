@@ -1,3 +1,4 @@
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextResponse } from 'next/server';
 import { extractBrandFromDomain, BrandExtractError } from '@/lib/brandExtractor';
 import { requirePaidUser, readJson, badRequest, errorResponse, rateLimit, normalizeDomain } from '@/lib/guards';
@@ -13,6 +14,10 @@ export async function POST(req: Request) {
     if (!body) return badRequest('Invalid JSON body');
 
     const domain = normalizeDomain(body.domain);
+
+    const notOwn = assertOwnDomain(g.user, domain);
+
+    if (notOwn) return notOwn;
     if (!domain) return badRequest('Please enter a valid domain, for example example.com');
     const targetMarket = typeof body.targetMarket === 'string' && body.targetMarket.trim()
       ? body.targetMarket.trim().slice(0, 60)

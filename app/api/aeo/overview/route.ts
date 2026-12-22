@@ -1,3 +1,4 @@
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextRequest, NextResponse } from 'next/server';
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import { requirePaidUser, badRequest, errorResponse, rateLimit, normalizeDomain } from '@/lib/guards';
@@ -39,6 +40,8 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const cleanDomain = normalizeDomain(searchParams.get('domain'));
+    const notOwn = assertOwnDomain(g.user, cleanDomain);
+    if (notOwn) return notOwn;
     if (!cleanDomain) return badRequest('A valid domain is required');
     const cleanBrand = str(searchParams.get('brand'), 120);
     if (!cleanBrand) return badRequest('Brand name is required');

@@ -412,7 +412,7 @@ BRAND & MARKET CONTEXT (GROUND TRUTH):
 - Value Proposition: ${brandPositioning}
 - Market Geographies: ${targetCountry}
 - Brand Voice & Tone: ${tone}
-- Target Length: ~${wordCountTarget} words
+- Target Length: at least ${wordCountTarget} words (do not stop early)
 ${competitorNames ? `- Industry Competitors / Market Peers: ${competitorNames}` : ''}
 ${pageKnowledge ? `\nCORE OFFERINGS & CRAWLED WEBSITE ARCHITECTURE:\n${pageKnowledge}\n` : ''}
 
@@ -470,7 +470,8 @@ ${focusRules}
         messages: [{ role: 'user', content: [{ text: userPrompt }] }],
         system: [{ text: systemPrompt }],
         inferenceConfig: {
-          maxTokens: 4000,
+          // ~1.5 tokens per word plus headings/markup; enough room for the full target length
+          maxTokens: Math.min(8000, Math.ceil(wordCountTarget * 1.7) + 800),
           temperature: 0.7
         }
       });

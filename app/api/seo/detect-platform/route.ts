@@ -1,3 +1,4 @@
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextRequest, NextResponse } from 'next/server';
 import { requirePaidUser, badRequest, errorResponse, rateLimit, normalizeDomain } from '@/lib/guards';
 import { safeFetch, UnsafeUrlError } from '@/lib/safeFetch';
@@ -48,6 +49,8 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const cleanDomain = normalizeDomain(searchParams.get('domain'));
+    const notOwn = assertOwnDomain(g.user, cleanDomain);
+    if (notOwn) return notOwn;
     if (!cleanDomain) return badRequest('Please provide a valid domain');
 
     const detectedSignals: string[] = [];

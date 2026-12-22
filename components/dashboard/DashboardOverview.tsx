@@ -1,4 +1,5 @@
 'use client';
+import { useGscServiceEmail } from '@/lib/useGscServiceEmail';
 
 import React, { useState } from 'react';
 import {
@@ -45,6 +46,7 @@ interface DashboardOverviewProps {
 }
 
 export function DashboardOverview({ project, user, onNavigateTab }: DashboardOverviewProps) {
+  const gscService = useGscServiceEmail();
   const [gscModalOpen, setGscModalOpen] = useState(false);
   const [showGscGuide, setShowGscGuide] = useState(true);
   const [showAdvancedGsc, setShowAdvancedGsc] = useState(false);
@@ -297,7 +299,7 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
             <h3 className="text-[#6f5a4c] font-black text-[8px] sm:text-[11px] lg:text-[10px] xl:text-[11px] uppercase tracking-tight sm:tracking-wider lg:tracking-normal xl:tracking-wider truncate min-w-0">SEO Score</h3>
             <span className="text-slate-400 text-[10px] hidden sm:inline cursor-help">ⓘ</span>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-4 mt-1 sm:mt-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-x-4 sm:gap-y-1 mt-1 sm:mt-2">
             <div className="relative w-9 h-9 sm:w-16 sm:h-16 flex items-center justify-center shrink-0">
               <svg className="w-9 h-9 sm:w-16 sm:h-16 transform -rotate-90" viewBox="0 0 80 80">
                 <circle cx="40" cy="40" r="32" stroke="#f1e8dc" strokeWidth="8" fill="transparent" />
@@ -323,7 +325,7 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
             <div className="min-w-0">
               {liveSeoScore !== null ? (
                 <>
-                  <div className="text-[10px] sm:text-xs font-bold text-emerald-600 truncate">{scoreLabel(liveSeoScore)}</div>
+                  <div className="text-[10px] sm:text-xs font-bold text-emerald-600 leading-tight whitespace-nowrap">{scoreLabel(liveSeoScore)}</div>
                   <div className="text-[8.5px] sm:text-[11px] text-[#6f5a4c] hidden sm:block mt-0.5 leading-tight">
                     {auditPageCount !== null ? `${auditPageCount} pages audited` : 'Latest audit'}
                   </div>
@@ -420,7 +422,7 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
             <h3 className="text-[#6f5a4c] font-black text-[8px] sm:text-[11px] lg:text-[10px] xl:text-[11px] uppercase tracking-tight sm:tracking-wider lg:tracking-normal xl:tracking-wider truncate min-w-0">AI Visibility</h3>
             <span className="text-slate-400 text-[10px] hidden sm:inline cursor-help">ⓘ</span>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-4 mt-1 sm:mt-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-x-4 sm:gap-y-1 mt-1 sm:mt-2">
             <div className="relative w-9 h-9 sm:w-16 sm:h-16 flex items-center justify-center shrink-0">
               <svg className="w-9 h-9 sm:w-16 sm:h-16 transform -rotate-90" viewBox="0 0 80 80">
                 <circle cx="40" cy="40" r="32" stroke="#f1e8dc" strokeWidth="8" fill="transparent" />
@@ -445,7 +447,7 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
             </div>
             <div className="min-w-0">
               {liveAeoScore !== null ? (
-                <div className="text-[10px] sm:text-xs font-bold text-[#c5a059] truncate">{scoreLabel(liveAeoScore)}</div>
+                <div className="text-[10px] sm:text-xs font-bold text-[#c5a059] leading-tight whitespace-nowrap">{scoreLabel(liveAeoScore)}</div>
               ) : (
                 <button
                   type="button"
@@ -461,9 +463,9 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
       </div>
 
       {/* 3. Second Row (3 Columns: Top SEO Issues, Traffic Overview, Quick Actions) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 md:grid-flow-dense xl:grid-cols-12 gap-6">
         {/* Column 1: Top SEO Issues */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-[#e4d6c6] p-5 shadow-sm flex flex-col justify-between">
+        <div className="xl:col-span-4 bg-white rounded-2xl border border-[#e4d6c6] p-5 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <h3 className="font-bold text-sm text-[#2b1b12]">Top SEO Issues</h3>
@@ -528,7 +530,7 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
         </div>
 
         {/* Column 2: Traffic Overview Chart */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#e4d6c6] p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
+        <div className="md:col-span-2 xl:col-span-5 bg-white rounded-2xl border border-[#e4d6c6] p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <h3 className="font-bold text-sm text-[#2b1b12]">Traffic Overview (Google Search Console)</h3>
@@ -623,7 +625,7 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
         </div>
 
         {/* Column 3: Quick Actions */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-[#e4d6c6] p-5 shadow-sm flex flex-col justify-between">
+        <div className="xl:col-span-3 bg-white rounded-2xl border border-[#e4d6c6] p-5 shadow-sm flex flex-col justify-between">
           <div>
             <h3 className="font-bold text-sm text-[#2b1b12] pb-3 border-b border-slate-100 mb-4">
               Quick Actions
@@ -902,7 +904,11 @@ export function DashboardOverview({ project, user, onNavigateTab }: DashboardOve
                 <div className="flex items-start gap-2.5">
                   <span className="w-5 h-5 rounded-full bg-[#2b1b12] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">3</span>
                   <p className="text-[#6f5a4c]">
-                    Enter email: <code className="bg-white px-1.5 py-0.5 rounded border border-[#e4d6c6] font-mono text-[11px] text-[#2b1b12] font-bold">service@rankmonk.in</code> with Permission <strong>Full</strong>, then click Save below.
+                    {gscService.loading ? 'Loading…' : gscService.email ? (
+                      <>Enter email: <code className="bg-white px-1.5 py-0.5 rounded border border-[#e4d6c6] font-mono text-[11px] text-[#2b1b12] font-bold break-all">{gscService.email}</code> with Permission <strong>Restricted</strong> (read-only is enough), then click Save below.</>
+                    ) : (
+                      <>Rank Monk&apos;s Google account isn&apos;t set up yet. Open <strong>Advanced</strong> below and paste your own Google service account key, then add that key&apos;s email as a user here.</>
+                    )}
                   </p>
                 </div>
               </div>

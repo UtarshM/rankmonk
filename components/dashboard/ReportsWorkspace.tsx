@@ -196,6 +196,7 @@ export function ReportsWorkspace({ project, user, onNavigateToTab }: ReportsWork
   const readStoredAeoScore = (): number | null => {
     try {
       const d = cleanDomain.toLowerCase();
+      // Same figure the AEO / GEO tab headlines: its prompt audit result, else its overview score.
       const raw = localStorage.getItem(`rankmonk_aeo_batch_${d}`) || localStorage.getItem(`rm_aeo_score_${d}`);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
@@ -665,10 +666,10 @@ export function ReportsWorkspace({ project, user, onNavigateToTab }: ReportsWork
                 AEO Citation Score
               </span>
               <div className="flex flex-wrap items-baseline gap-1 sm:gap-2">
-                <span className="text-xl sm:text-2xl font-black text-[#2b1b12]">{activeMetrics.aeoScore !== null ? `${activeMetrics.aeoScore}%` : '—'}</span>
+                <span className="text-xl sm:text-2xl font-black text-[#2b1b12]">{activeMetrics.aeoScore !== null ? `${activeMetrics.aeoScore}%` : 'Not run yet'}</span>
               </div>
               <p className="text-[9.5px] sm:text-[10.5px] text-[#6f5a4c] leading-tight truncate sm:whitespace-normal">
-                {activeMetrics.aeoScore !== null ? 'From your latest AI visibility check' : 'Not measured yet (run the AEO/GEO check)'}
+                {activeMetrics.aeoScore !== null ? 'AI Visibility Score from your latest AEO / GEO audit' : 'Run the AEO / GEO audit to see this score'}
               </p>
             </div>
           </div>
@@ -778,7 +779,7 @@ export function ReportsWorkspace({ project, user, onNavigateToTab }: ReportsWork
                   <div>
                     <span className="font-bold text-xs text-[#2b1b12] block">AEO Citation Index</span>
                     <span className="text-[10px] sm:text-[11px] text-[#6f5a4c]">
-                      {activeMetrics.aeoScore === null ? 'Not measured yet' : activeMetrics.aeoScore >= 85 ? 'Strong' : activeMetrics.aeoScore >= 70 ? 'Fair' : 'Needs work'}
+                      {activeMetrics.aeoScore === null ? 'Not run yet' : activeMetrics.aeoScore >= 85 ? 'Strong' : activeMetrics.aeoScore >= 70 ? 'Fair' : 'Needs work'}
                     </span>
                   </div>
                 </div>

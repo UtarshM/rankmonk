@@ -1,5 +1,7 @@
+import { reserveUsage } from '@/lib/usage';
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextResponse } from 'next/server';
-import { BedrockRuntimeClient, ConverseCommand, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
+import { converseJson } from '@/lib/bedrock';
 import { requirePaidUser, readJson, badRequest, errorResponse, rateLimit } from '@/lib/guards';
 import { safeFetch } from '@/lib/safeFetch';
 import { saveMedia } from '@/lib/mediaStore';
@@ -49,9 +51,6 @@ async function generateMarketingWithBedrock(params: {
   if (!token) return null;
 
   try {
-    process.env.AWS_BEARER_TOKEN_BEDROCK = token;
-    const client = new BedrockRuntimeClient({ region: 'us-east-1' });
-
     const isFestive = /diwali|deepavali|christmas|xmas|new year|newyear|holiday|festival|celebrat|eid|thanksgiving|holi|greeting|wishing|wishes/i.test(params.prompt);
     const isExplicitMultiService = !isFestive && /service|solution|capabilit|feature|offering|product|what we do|agency showcase|our platform|marketing of my services|marketing of services|my services/i.test(params.prompt);
     const isLightTheme = /light\s*(theme|mode|bg|background)?|white|clean\s*light|bright|cream|ivory/i.test(params.prompt);
@@ -149,43 +148,9 @@ Return a raw JSON object (strictly valid JSON, no markdown, no backticks):
 
     contentParts.push({ text: systemPrompt });
 
-    let text: string | undefined;
-
-    // Try Claude Sonnet 4.6 first on Bedrock
-    try {
-      const claudeRes = await client.send(new ConverseCommand({
-        modelId: 'us.anthropic.claude-sonnet-4-6',
-        messages: [{ role: 'user', content: contentParts }]
-      }));
-      text = claudeRes.output?.message?.content?.[0]?.text;
-    } catch (e1) {
-      try {
-        const haikuRes = await client.send(new ConverseCommand({
-          modelId: 'us.anthropic.claude-haiku-4-5-20251001-v1:0',
-          messages: [{ role: 'user', content: contentParts }]
-        }));
-        text = haikuRes.output?.message?.content?.[0]?.text;
-      } catch (e2) {
-        try {
-          const llamaRes = await client.send(new ConverseCommand({
-            modelId: 'us.meta.llama3-3-70b-instruct-v1:0',
-            messages: [{ role: 'user', content: [{ text: systemPrompt }] }]
-          }));
-          text = llamaRes.output?.message?.content?.[0]?.text;
-        } catch (e3) {
-          // Fallback to Amazon Nova Pro
-          const novaRes = await client.send(new ConverseCommand({
-            modelId: 'us.amazon.nova-pro-v1:0',
-            messages: [{ role: 'user', content: [{ text: systemPrompt }] }]
-          }));
-          text = novaRes.output?.message?.content?.[0]?.text;
-        }
-      }
-    }
-
-    if (!text) return null;
-    const cleaned = text.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
-    return JSON.parse(cleaned);
+    const result = await converseJson(contentParts as any, { maxTokens: 3000, temperature: 0.6 });
+    if (!result) return null;
+    return result.data;
   } catch (e) {
     console.warn('[Bedrock Image Prompt Error]', (e as Error).message);
     return null;
@@ -777,72 +742,13 @@ async function composeMarketingPoster(params: {
 }
 
 // Generate Photorealistic Commercial Images with AWS Bedrock (Stability Ultra / Core) using AWS Credits
-async function generateImageWithBedrock(visualPrompt: string, ratio: string): Promise<{ url: string; base64: string; engine: string } | null> {
-  const token = process.env.AWS_BEARER_TOKEN_BEDROCK || process.env.VITE_BEDROCK_API_KEY;
-  if (!token) return null;
-
-  try {
-    process.env.AWS_BEARER_TOKEN_BEDROCK = token;
-    const client = new BedrockRuntimeClient({ region: 'us-west-2' });
-
-    let aspectRatio = '1:1';
-    if (ratio === '16:9' || ratio === '16:9-banner') aspectRatio = '16:9';
-    else if (ratio === '9:16') aspectRatio = '9:16';
-    else if (ratio === '4:5') aspectRatio = '4:5';
-
-    const modelsToTry = [
-      { id: 'stability.stable-image-ultra-v1:1', name: 'AWS Bedrock Stability Ultra (AWS Credits)' },
-      { id: 'stability.stable-image-core-v1:1', name: 'AWS Bedrock Stability Core (AWS Credits)' },
-      { id: 'stability.sd3-5-large-v1:0', name: 'AWS Bedrock SD 3.5 Large (AWS Credits)' }
-    ];
-
-    for (const model of modelsToTry) {
-      try {
-        const payload = {
-          prompt: visualPrompt,
-          negative_prompt: 'stairs, staircase, steps, escalator, empty lobby, architectural atrium, hallway, dark, gloomy, night, dim, blurry, low quality, distorted, out of focus, duplicate, 4-panel, multi-panel, split screen, grid, collage, text, letters, words, watermarks, signature, border, frame',
-          aspect_ratio: aspectRatio,
-          mode: 'text-to-image',
-          output_format: 'jpeg'
-        };
-
-        const res = await client.send(new InvokeModelCommand({
-          modelId: model.id,
-          contentType: 'application/json',
-          accept: 'application/json',
-          body: JSON.stringify(payload)
-        }));
-
-        const body = JSON.parse(new TextDecoder().decode(res.body));
-        const base64 = body.images?.[0];
-        if (base64) {
-          const timestamp = Date.now();
-          const fileName = `asset_${timestamp}_${Math.random().toString(36).substring(2, 7)}.jpg`;
-          return {
-            url: await saveMedia(Buffer.from(base64, 'base64'), fileName, 'image/jpeg'),
-            base64,
-            engine: model.name
-          };
-        }
-      } catch (err) {
-        console.warn(`[Bedrock Image Engine] ${model.id} failed:`, (err as Error).message);
-      }
-    }
-    return null;
-  } catch (err) {
-    console.warn('[Bedrock Image Engine Master Error]', (err as Error).message);
-    return null;
-  }
-}
-
-// Generate Universal Industry-Calibrated Marketing Post Copy (Dynamic from User Prompt)
 function synthesizeMarketingPost(prompt: string, brandName: string, industry: string, domain: string) {
   const cleanPrompt = prompt.trim();
   const cleanBrand = brandName.replace(/[^\w\s]/g, '').trim() || 'Brand';
   const lower = `${cleanPrompt} ${industry} ${cleanBrand}`.toLowerCase();
 
   const isFestive = /diwali|deepavali|christmas|xmas|new year|newyear|holiday|festival|celebrat|eid|thanksgiving|holi|greeting|wishing|wishes/i.test(lower);
-  const isServicesMarketing = !isFestive && /service|solution|capabilit|feature|offering|product|what we do|agency showcase|our platform|marketing of my services|marketing of services|my services|commercial real estate|facility management/i.test(lower);
+  const isServicesMarketing = !isFestive && /service|solution|capabilit|feature|offering|product|what we do|agency showcase|our platform|marketing of my services|marketing of services|my services/i.test(lower);
   const isJewelry = /jewel|gold|diamond|silver|ring|necklace|earring|gem|luxury/i.test(lower);
   const isCleaning = /clean|home service|maid|wash|sanitiz|housekeeping/i.test(lower);
   const isTech = /ai|software|automation|cloud|cyber|tech|saas|developer|code|api/i.test(lower);
@@ -885,37 +791,13 @@ function synthesizeMarketingPost(prompt: string, brandName: string, industry: st
       services: []
     };
   } else if (isServicesMarketing) {
-    headline = 'Transform Your Workspace Operations';
-    subheadline = 'End-to-end commercial real estate and facility management solutions that streamline operations, reduce costs, and elevate tenant experiences.';
-    badge = 'ENTERPRISE CRE & FM PLATFORM';
-    cta = `Explore ${cleanBrand} Solutions ↗`;
-
-    const isLight = /light\s*(theme|mode|bg|background)?|white|clean\s*light|bright|cream|ivory/i.test(lower);
-    if (isLight) {
-      visualPrompt = 'Bright sunlit minimalist executive office workspace bathed in natural morning sunlight, clean wooden desk with a modern slim tablet displaying glowing business software dashboard analytics and dynamic charts, delicate indoor plant in soft focus, bright airy Scandinavian architectural interior, floor-to-ceiling windows with soft daylight, Hasselblad 85mm f/1.4, razor-sharp focus, 8k resolution, cinematic lighting, photorealistic, no text, no watermarks, no stairs, no staircase, no empty lobbies';
-    } else {
-      visualPrompt = 'A sleek modern commercial executive command center desk with illuminated monitors showing glowing workspace analytics and floorplan data, ambient cinematic studio lighting, Hasselblad 85mm f/1.4, razor-sharp focus, 8k resolution, no text, no watermarks, no stairs, no staircase, no split screen';
-    }
-    featureNodes = ['Space Intelligence', 'Facility Operations', 'Lease Lifecycle'];
-    const services = [
-      { title: 'Lease Management', desc: 'Enterprise validated workflow & tenant contracts' },
-      { title: 'Space Planning', desc: 'Dynamic desk allocation & zone utilization' },
-      { title: 'Maintenance Tracking', desc: 'Predictive IoT maintenance & auto work orders' },
-      { title: 'Tenant Portal', desc: 'Automated real-time operations & SLA tracking' }
-    ];
-
-    return {
-      headline,
-      subheadline,
-      badge,
-      cta,
-      visualPrompt,
-      caption: `🏢 Transforming modern commercial spaces and facility operations with ${cleanBrand}.\n\nExplore how our unified platform empowers enterprise operators:\n✓ Space Management: Dynamic desk allocation & heatmaps\n✓ Facility Operations: Predictive IoT maintenance & dispatch\n✓ Lease Administration: End-to-end tenant contracts & billing\n✓ Asset & ESG Analytics: Carbon reporting & telemetry\n\nVisit https://${domain} to schedule an enterprise demo today!`,
-      hashtags: [`#${cleanBrand.replace(/\s+/g, '')}`, '#CommercialRealEstate', '#FacilityManagement', '#PropTech', '#EnterpriseSaaS'],
-      postStyle: 'services_showcase',
-      featureNodes,
-      services
-    };
+    // No AI copy available: keep it about this brand, without inventing services it may not offer.
+    headline = `What ${cleanBrand} Does Best`;
+    subheadline = industry ? `${industry} from ${cleanBrand}.` : `See what ${cleanBrand} can do for you.`;
+    badge = (industry || cleanBrand).toUpperCase().slice(0, 32);
+    cta = `Explore ${cleanBrand} ↗`;
+    visualPrompt = `Award-winning commercial advertising photography representing ${cleanPrompt} for a ${industry || 'modern'} brand, cinematic lighting, sharp focus, 8k resolution, no text, no watermarks`;
+    featureNodes = [];
   } else if (isJewelry) {
     headline = 'Pure Brilliance Handcrafted Excellence';
     subheadline = `Explore certified fine gold and lab-grown diamonds crafted with timeless distinction.`;
@@ -931,12 +813,12 @@ function synthesizeMarketingPost(prompt: string, brandName: string, industry: st
     visualPrompt = 'A sunlit, spotless modern luxury living room and kitchen, gleaming marble countertops, sparkling clean surfaces, architectural digest photography, 8k resolution, razor-sharp focus, no text';
     featureNodes = ['Deep Sanitization', 'Kitchen & Bath', 'Same-Day Arrival'];
   } else if (isTech) {
-    headline = 'Autonomous Growth at Scale';
-    subheadline = `Connecting the intelligence behind your business — from first inquiry to autonomous scale.`;
-    badge = 'AI AGENTS • BUILT FOR BUSINESS';
-    cta = 'Book Consult ↗';
+    headline = `Built Better with ${cleanBrand}`;
+    subheadline = industry ? `${industry} from ${cleanBrand}.` : `Software that helps your team move faster.`;
+    badge = (industry || 'SOFTWARE').toUpperCase().slice(0, 32);
+    cta = `Explore ${cleanBrand} ↗`;
     visualPrompt = 'An ultra-modern minimalist high-tech visual depicting luminous holographic workflows and interconnected glowing crystal nodes on a sleek reflective studio surface, ambient studio lighting, razor-sharp focus, 8k resolution, no text';
-    featureNodes = ['Verified SLAs', 'Autonomous Workflows', 'Zero-Trust Defense'];
+    featureNodes = [];
   } else {
     headline = `${cleanBrand} Precision Delivered`;
     subheadline = `Delivering exceptional standards, verified quality, and seamless experiences.`;
@@ -952,7 +834,9 @@ function synthesizeMarketingPost(prompt: string, brandName: string, industry: st
     badge,
     cta,
     visualPrompt,
-    caption: `✨ ${cleanPrompt}\n\nWhy clients choose ${cleanBrand}:\n✓ ${featureNodes[0]}\n✓ ${featureNodes[1]}\n✓ ${featureNodes[2]}\n\n📲 Tap the link in bio or visit ${domain} to get started today! 👇`,
+    caption: featureNodes.length >= 3
+      ? `✨ ${cleanPrompt}\n\nWhy clients choose ${cleanBrand}:\n✓ ${featureNodes[0]}\n✓ ${featureNodes[1]}\n✓ ${featureNodes[2]}\n\n📲 Visit ${domain} to learn more.`
+      : `✨ ${subheadline}\n\n📲 Visit ${domain} to learn more.`,
     hashtags: [`#${cleanBrand.replace(/\s+/g, '')}`, '#QualityFirst', '#ModernExcellence', '#Innovation', '#Verified'],
     postStyle: 'poster_studio',
     featureNodes
@@ -1003,6 +887,7 @@ Respond ONLY with a valid JSON object matching this exact structure:
 }
 
 export async function POST(req: Request) {
+  let releaseQuota: (() => Promise<void>) | null = null;
   try {
     const guard = await requirePaidUser();
     if (guard.response) return guard.response;
@@ -1026,12 +911,19 @@ export async function POST(req: Request) {
       targetMarket = 'India'
     } = body;
 
+    const notOwn = assertOwnDomain(guard.user, domain);
+    if (notOwn) return notOwn;
+
     if (!prompt || !prompt.trim()) {
       return NextResponse.json(
         { success: false, error: 'Prompt is required' },
         { status: 400 }
       );
     }
+
+    const quota = await reserveUsage(guard.user, 'images');
+    if (quota.response) return quota.response;
+    releaseQuota = quota.release;
 
     // 1. Detect if the user entered a live website URL directly inside the prompt
     let resolvedDomain = domain;
@@ -1062,6 +954,23 @@ export async function POST(req: Request) {
       } catch (err) {
         console.warn('[Website Prompt Crawl Warning]', (err as Error).message);
       }
+    }
+
+    // Ground the copy in what the customer's own site says it does.
+    if (!websiteContext && resolvedDomain) {
+      try {
+        const siteUrl = `https://${String(resolvedDomain).replace(/^https?:\/\//i, '').replace(/\/.*$/, '')}`;
+        const siteRes = await safeFetch(siteUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RankMonkBot/1.0)' },
+          signal: AbortSignal.timeout(4000)
+        });
+        if (siteRes.ok) {
+          const html = (await siteRes.text()).slice(0, 200_000);
+          const pageTitle = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1]?.trim() || '';
+          const metaDesc = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i)?.[1]?.trim() || '';
+          if (pageTitle || metaDesc) websiteContext = `Homepage of ${siteUrl}: Title: "${pageTitle}", Meta Description: "${metaDesc}"`;
+        }
+      } catch {}
     }
 
     const apiKey = (geminiApiKey || process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || '').trim();
@@ -1097,11 +1006,11 @@ export async function POST(req: Request) {
     });
     if (bedrockResult && bedrockResult.headline && bedrockResult.visualPrompt) {
       postData = bedrockResult;
-      engineUsed = 'AWS Bedrock Claude Sonnet 4.6 + Stability Ultra';
+      engineUsed = 'Claude on AWS Bedrock (copy) + FLUX.1 (image)';
     } else if (apiKey) {
       try {
         postData = await callGeminiApi(apiKey, prompt, resolvedBrand, industry, resolvedDomain);
-        engineUsed = 'Google Gemini + Stability Ultra';
+        engineUsed = 'Google Gemini (copy) + FLUX.1 (image)';
       } catch (geminiErr) {
         postData = synthesizeMarketingPost(prompt, resolvedBrand, industry, resolvedDomain);
       }
@@ -1110,22 +1019,15 @@ export async function POST(req: Request) {
     }
 
     const isFestive = /diwali|deepavali|christmas|xmas|new year|newyear|holiday|festival|celebrat|eid|thanksgiving|holi|greeting|wishing|wishes/i.test(prompt);
-    const isServicesMarketing = !isFestive && /service|solution|capabilit|feature|offering|product|what we do|agency showcase|our platform|marketing of my services|marketing of services|my services|commercial real estate|facility management/i.test(prompt);
+    const isServicesMarketing = !isFestive && /service|solution|capabilit|feature|offering|product|what we do|agency showcase|our platform|marketing of my services|marketing of services|my services/i.test(prompt);
 
     if (style === 'pure_image' || style === 'raw') {
       postData.postStyle = 'pure_image';
     } else if (style === 'festive_greeting' || isFestive) {
       postData.postStyle = 'festive_greeting';
     } else if (style === 'services_grid' || style === 'services_showcase' || isServicesMarketing) {
-      postData.postStyle = 'services_showcase';
-      if (!postData.services || postData.services.length === 0) {
-        postData.services = [
-          { title: 'Space Management', desc: 'Dynamic desk allocation & zone utilization' },
-          { title: 'Facility Operations', desc: 'Predictive IoT maintenance & auto work orders' },
-          { title: 'Lease Administration', desc: 'End-to-end contract lifecycle & tenant billing' },
-          { title: 'Asset & ESG Analytics', desc: 'Equipment telemetry & carbon reporting' }
-        ];
-      }
+      // A services grid needs real services from the AI copy; never fill it with made-up ones.
+      postData.postStyle = postData.services && postData.services.length >= 2 ? 'services_showcase' : 'poster_studio';
     } else if (style === 'editorial' || style === 'full_bleed' || style === 'poster_editorial') {
       postData.postStyle = 'poster_editorial';
     } else {
@@ -1158,44 +1060,8 @@ export async function POST(req: Request) {
 
     const isLightTheme = Boolean(body.theme === 'light' || /light\s*(theme|mode|bg|background)?|white|clean\s*light|bright|cream|ivory/i.test(prompt));
 
-    // 5. Priority 1: AWS Bedrock Stability AI (Ultra / Core) using AWS Key & Credits
-    const bedrockImg = await generateImageWithBedrock(visualScene, ratio);
-    if (bedrockImg && bedrockImg.url) {
-      rawImageSrc = bedrockImg.url;
-      finalImageUrl = bedrockImg.url;
-      engineUsed = bedrockImg.engine;
-
-      if (postData.postStyle !== 'pure_image') {
-        if (bedrockImg.base64) {
-          try {
-            const posterUrl = await composeMarketingPoster({
-              base64Image: bedrockImg.base64,
-              brandName: resolvedBrand,
-              domain: resolvedDomain,
-              headline: postData.headline,
-              subheadline: postData.subheadline,
-              badge: postData.badge,
-              featureNodes: postData.featureNodes,
-              services: postData.services,
-              postStyle: postData.postStyle,
-              palette,
-              cta: postData.cta,
-              industry,
-              ratio,
-              motto: postData.motto,
-              trustBadges: postData.trustBadges,
-              isLightTheme
-            });
-            if (posterUrl) {
-              finalImageUrl = posterUrl;
-              engineUsed = `${bedrockImg.engine} + Universal Studio Poster Engine`;
-            }
-          } catch (composeErr) {
-            console.warn('[Poster Compositing Fallback]', (composeErr as Error).message);
-          }
-        }
-      }
-    }
+    // AWS Bedrock has no text-to-image model available to this account (Nova Canvas/Titan are
+    // end-of-life, Stability text-to-image is Legacy), so images come from DALL-E (if keyed) or FLUX.
 
     // 5. Priority 2: OpenAI DALL-E 3 (if OpenAI Key configured)
     if (!finalImageUrl) {
@@ -1304,6 +1170,7 @@ export async function POST(req: Request) {
       }
     });
   } catch (err) {
+    if (releaseQuota) await releaseQuota();
     return errorResponse(err);
   }
 }

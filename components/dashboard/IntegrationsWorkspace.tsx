@@ -1,4 +1,5 @@
 'use client';
+import { useGscServiceEmail } from '@/lib/useGscServiceEmail';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -94,6 +95,7 @@ interface IntegrationsWorkspaceProps {
 }
 
 export function IntegrationsWorkspace({ project, user, onNavigateToSocial }: IntegrationsWorkspaceProps) {
+  const gscService = useGscServiceEmail();
   const cleanDomain = (project?.domain || '').replace(/^(https?:\/\/)?(www\.)?/, '').replace(/\/$/, '').toLowerCase();
 
   // Active Selected CMS Tab
@@ -369,7 +371,7 @@ export function IntegrationsWorkspace({ project, user, onNavigateToSocial }: Int
               Connections &amp; Integrations
             </h1>
             <p className="text-xs sm:text-sm text-[#6f5a4c] max-w-2xl mt-0.5">
-              Direct connection interface for all store channels, paid advertisements, search console tracking, and social media posting.
+              Direct connection interface for your CMS and store channels and Search Console tracking. Social posting is handed off to Meta Business Suite.
             </p>
           </div>
         </div>
@@ -695,96 +697,52 @@ export function IntegrationsWorkspace({ project, user, onNavigateToSocial }: Int
                 PAID CAMPAIGNS
               </h2>
               <p className="text-xs text-[#6f5a4c] mt-0.5">
-                Optimize copy, track conversion statistics, and deploy campaigns.
+                Ad account integrations are not available yet.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => showToast('Meta Ads integration module activated.')}
-                className="py-3 px-4 rounded-2xl border border-[#e4d6c6] bg-white hover:bg-[#f8f3ec] text-xs font-bold text-[#2b1b12] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                disabled
+                title="Coming soon"
+                className="py-3 px-4 rounded-2xl border border-[#e4d6c6] bg-[#f8f3ec] text-xs font-bold text-[#6f5a4c] opacity-70 cursor-not-allowed flex flex-wrap items-center justify-center gap-2"
               >
                 <FacebookIcon className="w-4 h-4" />
                 <span>Meta Ads</span>
+                <span className="text-[10px] font-black uppercase tracking-wider">Coming soon</span>
               </button>
               <button
                 type="button"
-                onClick={() => showToast('Google Ads tracking connection activated.')}
-                className="py-3 px-4 rounded-2xl border border-[#e4d6c6] bg-white hover:bg-[#f8f3ec] text-xs font-bold text-[#2b1b12] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                disabled
+                title="Coming soon"
+                className="py-3 px-4 rounded-2xl border border-[#e4d6c6] bg-[#f8f3ec] text-xs font-bold text-[#6f5a4c] opacity-70 cursor-not-allowed flex flex-wrap items-center justify-center gap-2"
               >
                 <span className="font-bold text-[#4285f4]">G</span>
                 <span>Google Ads</span>
+                <span className="text-[10px] font-black uppercase tracking-wider">Coming soon</span>
               </button>
             </div>
           </div>
 
-          {/* CARD 4: SOCIAL CHANNELS */}
+          {/* CARD 4: SOCIAL POSTING (handled in Meta Business Suite) */}
           <div className="bg-white border border-[#e4d6c6] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
             <div>
               <h2 className="text-xs font-black uppercase tracking-wider text-[#2b1b12]">
-                SOCIAL CHANNELS
+                SOCIAL POSTING
               </h2>
               <p className="text-xs text-[#6f5a4c] mt-0.5">
-                Schedule and publish posts to your connected handles.
+                Social posting happens in Meta Business Suite. Draft your posts in Rank Monk, then schedule and publish them from the Meta composer.
               </p>
             </div>
-
-            <div className="space-y-2.5">
-              {[
-                { id: 'linkedin', name: 'LinkedIn Profile', desc: 'Share updates and articles', icon: LinkedinIcon },
-                { id: 'twitter', name: 'X (Twitter) Profile', desc: 'Share tweets and threads', icon: TwitterIcon },
-                { id: 'instagram', name: 'Instagram Profile', desc: 'Auto-share carousel updates', icon: InstagramIcon },
-                { id: 'facebook', name: 'Facebook Page', desc: 'Share campaign announcements', icon: FacebookIcon },
-                { id: 'pinterest', name: 'Pinterest Board', desc: 'Auto-pin graphics and links', icon: PinterestIcon }
-              ].map((channel) => {
-                const connected = isSocialConnected(channel.id);
-
-                return (
-                  <div
-                    key={channel.id}
-                    className="p-3.5 bg-white border border-[#e4d6c6] rounded-2xl flex items-center justify-between gap-3 shadow-2xs hover:border-[#c5a059] transition-all"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="p-2 bg-[#f8f3ec] rounded-xl shrink-0">
-                        <channel.icon className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-[#2b1b12]">{channel.name}</h4>
-                        <p className="text-[11px] text-[#6f5a4c] truncate">{channel.desc}</p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (connected) {
-                          const updated = socialAccounts.filter(a => a.platform !== channel.id);
-                          setSocialAccounts(updated);
-                          const email = user?.email || 'default';
-                          fetch('/api/integrations', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ email, domain: cleanDomain, platform: 'social', config: updated })
-                          });
-                          showToast(`Disconnected ${channel.name}`);
-                        } else {
-                          setActiveSocialPlatform(channel.id);
-                          setSocialModalOpen(true);
-                        }
-                      }}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                        connected
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
-                          : 'bg-[#2b1b12] hover:bg-[#3b2519] text-[#fffcf7] shadow-xs'
-                      }`}
-                    >
-                      {connected ? 'Connected ✓' : 'Connect'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+            <button
+              type="button"
+              onClick={() => window.open('https://business.facebook.com/latest/composer', '_blank', 'noopener,noreferrer')}
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#2b1b12] hover:bg-[#3b2519] text-[#fffcf7] shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+            >
+              <FacebookIcon className="w-4 h-4" />
+              <span>Open Meta Business Suite ↗</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1027,7 +985,11 @@ export function IntegrationsWorkspace({ project, user, onNavigateToSocial }: Int
                 <div className="flex items-start gap-2.5">
                   <span className="w-5 h-5 rounded-full bg-[#2b1b12] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">3</span>
                   <p className="text-[#6f5a4c]">
-                    Enter email: <code className="bg-white px-1.5 py-0.5 rounded border border-[#e4d6c6] font-mono text-[11px] text-[#2b1b12] font-bold">service@rankmonk.in</code> with Permission <strong>Full</strong>, then click Save below.
+                    {gscService.loading ? 'Loading…' : gscService.email ? (
+                      <>Enter email: <code className="bg-white px-1.5 py-0.5 rounded border border-[#e4d6c6] font-mono text-[11px] text-[#2b1b12] font-bold break-all">{gscService.email}</code> with Permission <strong>Restricted</strong> (read-only is enough), then click Save below.</>
+                    ) : (
+                      <>Rank Monk&apos;s Google account isn&apos;t set up yet. Open <strong>Advanced</strong> below and paste your own Google service account key, then add that key&apos;s email as a user here.</>
+                    )}
                   </p>
                 </div>
               </div>
@@ -1204,7 +1166,7 @@ export function IntegrationsWorkspace({ project, user, onNavigateToSocial }: Int
                 { id: 'gsc', label: 'Google Search Console' },
                 { id: 'wordpress', label: 'WordPress' },
                 { id: 'github', label: 'GitHub' },
-                { id: 'social', label: 'Social Channels' }
+                { id: 'social', label: 'Social Posting' }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -1300,16 +1262,13 @@ export function IntegrationsWorkspace({ project, user, onNavigateToSocial }: Int
 
               {guideTab === 'social' && (
                 <div className="space-y-3">
-                  <h4 className="font-bold text-sm text-[#2b1b12]">Connecting Social Channels</h4>
+                  <h4 className="font-bold text-sm text-[#2b1b12]">Social Posting</h4>
                   <ol className="list-decimal pl-5 space-y-2 text-[#6f5a4c]">
                     <li>
-                      <strong>Instagram:</strong> Ensure your Instagram account is switched to a <em>Professional / Creator</em> account and linked to your Facebook Business Page.
+                      Draft your posts in Social Studio.
                     </li>
                     <li>
-                      <strong>LinkedIn:</strong> Have your company page or personal profile credentials ready.
-                    </li>
-                    <li>
-                      Click <strong>Connect</strong> next to any channel to authorize scheduling and publishing.
+                      Open <a href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener noreferrer" className="text-indigo-600 font-bold underline">Meta Business Suite ↗</a> and paste them into the composer to schedule or publish on Facebook and Instagram.
                     </li>
                   </ol>
                 </div>

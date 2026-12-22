@@ -43,7 +43,7 @@ interface SeoAuditWorkspaceProps {
 }
 
 export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceProps) {
-  const [crawlLimit, setCrawlLimit] = useState<'30' | '50' | '100' | '200' | '500'>('50');
+  const [crawlLimit, setCrawlLimit] = useState<'30' | '50' | '100'>('50');
   const [isReRunningAudit, setIsReRunningAudit] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<'issues' | 'pages'>('issues');
   const [issueFilter, setIssueFilter] = useState<'all' | 'critical' | 'important' | 'minor' | 'passed'>('all');
@@ -62,6 +62,7 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [auditData, setAuditData] = useState<any>(null);
+  const [isInitialAuditLoading, setIsInitialAuditLoading] = useState(false);
   const [showAllPagesModal, setShowAllPagesModal] = useState(false);
   const [allPagesSearch, setAllPagesSearch] = useState('');
 
@@ -597,8 +598,10 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
     if (!cleanDomain) return;
     try {
       const cached = localStorage.getItem(`rankmonk_audit_${cleanDomain}`);
-      if (cached) {
-        const parsed = JSON.parse(cached);
+      const parsed = cached ? JSON.parse(cached) : null;
+      // Only trust a cached audit that carries its issues list; a score without
+      // issues (e.g. the reduced onboarding result) triggers a proper audit.
+      if (parsed && Array.isArray(parsed.issues) && parsed.issues.length > 0) {
         setAuditData(parsed);
       } else {
         // Initial real audit (default 20 pages)
@@ -610,6 +613,7 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
   }, [cleanDomain]);
 
   const fetchAudit = async (limit: number = 20) => {
+    setIsInitialAuditLoading(true);
     try {
       const res = await fetch('/api/seo/audit', {
         method: 'POST',
@@ -630,6 +634,8 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
     } catch (e) {
       console.warn('[SeoAuditWorkspace] Audit fetch error:', e);
       showToast(`Could not reach the audit service. Please try again.`);
+    } finally {
+      setIsInitialAuditLoading(false);
     }
   };
 
@@ -874,7 +880,7 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
     const importantCount = issuesList.filter((i: any) => i.impact === 'Important').length;
     const minorCount = issuesList.filter((i: any) => i.impact === 'Minor').length;
     const passedCount = issuesList.filter((i: any) => i.impact === 'Passed').length;
-    const pdfScore = auditData?.seoScore ?? project?.seoScore;
+    const pdfScore = Array.isArray(auditData?.issues) && auditData.issues.length > 0 ? auditData.seoScore : undefined;
     const seoScoreNum = typeof pdfScore === 'number' ? pdfScore : -1;
     const seoScore: number | string = seoScoreNum >= 0 ? seoScoreNum : '—';
 
@@ -1203,8 +1209,9 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
     });
   }, [pagesList, pageFilter, pagesSearchQuery]);
 
-  // null until a real audit result exists (rendered as "—")
-  const rawSeoScore = auditData?.seoScore ?? project?.seoScore;
+  // null until a full audit result (score + issues) exists (rendered as "—").
+  // The onboarding project score is not shown on its own: it has no issues behind it.
+  const rawSeoScore = Array.isArray(auditData?.issues) && auditData.issues.length > 0 ? auditData.seoScore : undefined;
   const hasSeoScore = typeof rawSeoScore === 'number' && Number.isFinite(rawSeoScore);
   const currentSeoScore: number = hasSeoScore ? rawSeoScore : 0;
 
@@ -1251,7 +1258,7 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
         </div>
       </div>
 
-      {/* 2. Crawl Depth Selector Control Bar (30, 50, 100, 200, 500 Pages) */}
+      {/* 2. Crawl Depth Selector Control Bar (30, 50, 100 Pages; server cap is 100) */}
       <div className="bg-gradient-to-r from-[#faf6f0] via-white to-[#faf6f0] border border-[#e4d6c6] rounded-2xl p-3.5 sm:p-5 shadow-xs sm:shadow-sm space-y-3">
         {/* Top: Icon + Title & Small Real Pages Badge */}
         <div className="flex items-center justify-between gap-2">
@@ -1277,11 +1284,11 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
           Initial dashboard crawl runs 20 pages by default. Choose how many real pages to crawl:
         </p>
 
-        {/* Bottom Controls Row: 30, 50, 100, 200, 500 on left, Run Crawls button small in right corner */}
+        {/* Bottom Controls Row: 30, 50, 100 on left, Run Crawls button small in right corner */}
         <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#e4d6c6]/50">
-          {/* Pills for 30, 50, 100, 200, 500 */}
+          {/* Pills for 30, 50, 100 */}
           <div className="flex items-center bg-[#f8f3ec] border border-[#e4d6c6] rounded-xl p-0.5 sm:p-1 gap-0.5 sm:gap-1">
-            {(['30', '50', '100', '200', '500'] as const).map((lim) => (
+            {(['30', '50', '100'] as const).map((lim) => (
               <button
                 key={lim}
                 type="button"
@@ -1460,7 +1467,7 @@ export function SeoAuditWorkspace({ project, onNavigateTab }: SeoAuditWorkspaceP
             </div>
             <div className="min-w-0">
               <div className="text-[11px] sm:text-sm font-bold text-emerald-600 truncate">
-                {!hasSeoScore ? 'Not audited yet' : currentSeoScore >= 90 ? 'Excellent' : currentSeoScore >= 75 ? 'Good' : currentSeoScore >= 50 ? 'Fair' : 'Needs work'}
+                {!hasSeoScore ? (isInitialAuditLoading ? 'Auditing…' : 'Not audited yet') : currentSeoScore >= 90 ? 'Excellent' : currentSeoScore >= 75 ? 'Good' : currentSeoScore >= 50 ? 'Fair' : 'Needs work'}
               </div>
               <p className="text-[8.5px] sm:text-[10px] text-[#6f5a4c] mt-0.5 hidden sm:block">Calculated from live audits</p>
             </div>

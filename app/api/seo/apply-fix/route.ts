@@ -1,3 +1,4 @@
+import { assertOwnDomain } from '@/lib/accountRules';
 import { NextRequest, NextResponse } from 'next/server';
 import { badRequest, errorResponse, normalizeDomain, rateLimit, readJson, requirePaidUser } from '@/lib/guards';
 import { embedSnippet, getOwnRules, routeKey, safeRelativePath, sanitizePageRule, saveOwnRules } from '@/lib/healRules';
@@ -21,6 +22,8 @@ export async function POST(req: NextRequest) {
     const body = await readJson(req);
     if (!body) return badRequest('Invalid request');
     const cleanDomain = normalizeDomain(body.domain);
+    const notOwn = assertOwnDomain(guard.user, cleanDomain);
+    if (notOwn) return notOwn;
     if (!cleanDomain) return badRequest('A valid domain is required');
     const brandName = typeof body.brandName === 'string' && body.brandName.trim() ? body.brandName.trim().slice(0, 80) : cleanDomain.split('.')[0];
     const { channel, fixes = [], githubConfig } = body;
