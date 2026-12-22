@@ -72,7 +72,7 @@ Return ONLY a JSON object:
 }`;
 
     let parsed: any = null;
-    for (const modelId of ['us.anthropic.claude-haiku-4-5-20251001-v1:0', 'us.anthropic.claude-sonnet-4-5-20250929-v1:0']) {
+    for (const modelId of ['us.anthropic.claude-haiku-4-5-20251001-v1:0', 'us.anthropic.claude-sonnet-4-6']) {
       try {
         const res = await client.send(
           new ConverseCommand({

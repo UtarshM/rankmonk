@@ -21,7 +21,7 @@ const clampScore = (v: unknown) => {
 
 const MODELS = [
   ['us.anthropic.claude-haiku-4-5-20251001-v1:0', 'Anthropic Claude Haiku 4.5 (AWS Bedrock)'],
-  ['us.anthropic.claude-sonnet-4-5-20250929-v1:0', 'Anthropic Claude Sonnet 4.5 (AWS Bedrock)'],
+  ['us.anthropic.claude-sonnet-4-6', 'Anthropic Claude Sonnet 4.6 (AWS Bedrock)'],
   ['us.amazon.nova-pro-v1:0', 'Amazon Nova Pro (AWS Bedrock)']
 ] as const;
 

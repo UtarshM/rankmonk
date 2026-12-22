@@ -34,7 +34,7 @@ function wrapText(text: string, maxLen: number = 75): string[] {
   return lines;
 }
 
-// Generate Dynamic Marketing Copy & Visual Prompt via AWS Bedrock (Claude Sonnet 4.5 / Llama 3.3 / Nova Pro)
+// Generate Dynamic Marketing Copy & Visual Prompt via AWS Bedrock (Claude Sonnet 4.6 / Llama 3.3 / Nova Pro)
 async function generateMarketingWithBedrock(params: {
   prompt: string;
   brandName: string;
@@ -151,10 +151,10 @@ Return a raw JSON object (strictly valid JSON, no markdown, no backticks):
 
     let text: string | undefined;
 
-    // Try Claude Sonnet 4.5 first on Bedrock
+    // Try Claude Sonnet 4.6 first on Bedrock
     try {
       const claudeRes = await client.send(new ConverseCommand({
-        modelId: 'us.anthropic.claude-sonnet-4-5-20250929-v1:0',
+        modelId: 'us.anthropic.claude-sonnet-4-6',
         messages: [{ role: 'user', content: contentParts }]
       }));
       text = claudeRes.output?.message?.content?.[0]?.text;
@@ -1084,7 +1084,7 @@ export async function POST(req: Request) {
 
     let engineUsed = 'FLUX.1 Ultra-HD Neural Engine';
 
-    // Priority 1: AWS Bedrock Claude Sonnet 4.5 / Nova Pro (Active long-term key in .env)
+    // Priority 1: AWS Bedrock Claude Sonnet 4.6 / Nova Pro (Active long-term key in .env)
     const bedrockResult = await generateMarketingWithBedrock({
       prompt,
       brandName: resolvedBrand,
@@ -1097,7 +1097,7 @@ export async function POST(req: Request) {
     });
     if (bedrockResult && bedrockResult.headline && bedrockResult.visualPrompt) {
       postData = bedrockResult;
-      engineUsed = 'AWS Bedrock Claude Sonnet 4.5 + Stability Ultra';
+      engineUsed = 'AWS Bedrock Claude Sonnet 4.6 + Stability Ultra';
     } else if (apiKey) {
       try {
         postData = await callGeminiApi(apiKey, prompt, resolvedBrand, industry, resolvedDomain);

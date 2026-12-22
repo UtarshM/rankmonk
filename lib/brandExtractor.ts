@@ -1056,10 +1056,10 @@ Return strictly a valid raw JSON object (no markdown, no backticks, only JSON):
 
     let rawText: string | undefined;
 
-    // Try Anthropic Claude Sonnet 4.5 on Bedrock first
+    // Try Anthropic Claude Sonnet 4.6 on Bedrock first
     try {
       const claudeRes = await client.send(new ConverseCommand({
-        modelId: 'us.anthropic.claude-sonnet-4-5-20250929-v1:0',
+        modelId: 'us.anthropic.claude-sonnet-4-6',
         messages: [{ role: 'user', content: [{ text: prompt }] }]
       }));
       rawText = claudeRes.output?.message?.content?.[0]?.text;

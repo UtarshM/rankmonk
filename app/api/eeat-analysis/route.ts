@@ -252,7 +252,7 @@ export async function GET(request: NextRequest) {
       .trim()
       .substring(0, 3000);
 
-    // 5. AUTONOMOUS AI QUALITY RATER ENGINE (Claude Sonnet 4.5 on Bedrock Cascade)
+    // 5. AUTONOMOUS AI QUALITY RATER ENGINE (Claude Sonnet 4.6 on Bedrock Cascade)
     const token = process.env.AWS_BEARER_TOKEN_BEDROCK || process.env.VITE_BEDROCK_API_KEY || process.env.BEDROCK_BEARER_TOKEN;
     let aiEvaluation: any = null;
 
@@ -342,7 +342,7 @@ Strict Rules:
 
         const candidateModels = [
           'us.anthropic.claude-haiku-4-5-20251001-v1:0',
-          'us.anthropic.claude-sonnet-4-5-20250929-v1:0',
+          'us.anthropic.claude-sonnet-4-6',
           'us.amazon.nova-pro-v1:0',
           'amazon.nova-pro-v1:0'
         ];
